@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **한국어**
 
+## 2026-11-30 — 이미지와 영상이 같이 쓰는 GPU 코어
+- `assets/gl-core.js`(새 파일, `window.CIGL`): 셰이더 프리셋과 three.js 도구를 `fx.js` 에서 의존성 없는 파일 하나로 뺐다. `CI.shader`·`CI.three` 는 같은 API 로 이 파일을 부르고, 정지 그림은 예전과 픽셀까지 같다(샘플 6장으로 확인).
+- 셰이더가 시간을 받는다(`u_time`, GLSL 의 `T`, `speed`): 그러데이션 덩어리가 떠다니고, 오로라 커튼이 흔들리고, 실크 주름이 흐르고, 성운·리퀴드가 흐르고, 등고선이 흘러간다. 시간 0 이면 같은 정지 그림.
+- studio 스킬의 영상 엔진이 이 코어로 움직이는 셰이더 배경과 3D(`GL.background`, `GL.three`)를 쓰고, `codeimage` 를 이미지 공급자로 쓴다.
+- 고침: `render --template` 가 중간 파일을 `.build/<템플릿>.html` 로 만들어, 같은 폴더에 동시에 렌더하면 서로 덮어썼다(다른 데이터·크기). 이제 출력 파일 이름을 따른다.
+
 ## 2026-11-29 — 어느 에이전트·어느 OS 에서나
 - Claude Code 밖에서도: 설치 스크립트가 Claude Code·Codex 에 더해 Antigravity / Gemini(`~/.gemini/config/skills/codeimage`)도 연결한다. `AGENTS.md`·`GEMINI.md` 가 다른 에이전트를 `SKILL.md` 로 안내하고, `SKILL.md` 는 도구와 무관한 경로(`~/codeimage-skill/scripts`)를 쓴다.
 - Windows: `install.ps1`(정션 연결, 백업 브랜치를 남기는 갱신, 진짜 Python 확인, 창을 닫지 않고 멈춤). Chrome·Node·`npm.cmd` 를 Windows 경로에서 찾고, 다운로드는 curl 대신 Python, 파일·콘솔 출력은 UTF-8, 모아 보기 글꼴은 맑은 고딕으로 대신하며, GPU 가 없으면 소프트웨어 WebGL 로 그린다.

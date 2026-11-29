@@ -2,6 +2,12 @@
 
 **English** · [한국어](CHANGELOG.ko.md)
 
+## 2026-11-30 — shared GPU core for images and video
+- `assets/gl-core.js` (new, `window.CIGL`): the shader presets and the three.js kit moved out of `fx.js` into one dependency-free file. `CI.shader` / `CI.three` keep their API and now call it; stills are pixel-identical to before (checked on the six samples).
+- Shaders take time (`u_time`, `T` in GLSL, `speed`): gradient blobs drift, aurora curtains sway, silk folds flow, nebula and liquid drift, contours flow. Time 0 = the same still.
+- The studio skill's video engine uses this core for animated shader backgrounds and 3D (`GL.background`, `GL.three`), and `codeimage` became one of its image providers.
+- Fix: `render --template` wrote its build file as `.build/<template>.html`, so parallel renders into one folder overwrote each other (wrong data and size). It is now named after the output file.
+
 ## 2026-11-29 — any agent, any OS
 - Works beyond Claude Code: the installer also links Antigravity / Gemini (`~/.gemini/config/skills/codeimage`) next to Claude Code and Codex; `AGENTS.md` and `GEMINI.md` point other agents to `SKILL.md`; `SKILL.md` uses a tool-neutral path (`~/codeimage-skill/scripts`).
 - Windows: `install.ps1` (junctions, update with backup branch, real-Python check, stops without closing the window); Chrome, Node and `npm.cmd` found at Windows locations; downloads use Python instead of curl; files and console output are UTF-8; contact sheets fall back to Malgun Gothic; Chrome may fall back to software WebGL.

@@ -223,5 +223,5 @@
   if (!me || document.readyState !== 'loading') return;
   const vendor = new URL('../scripts/node_modules/three/', me).href;
   const map = { imports: { three: vendor + 'build/three.module.min.js', 'three/addons/': vendor + 'examples/jsm/' } };
-  document.write('<script type="importmap">' + JSON.stringify(map) + '<\/script><script src="' + new URL('fx.js', me).href + '"><\/script>');
+  document.write('<script type="importmap">' + JSON.stringify(map) + '<\/script><script src="' + new URL('gl-core.js', me).href + '"><\/script><script src="' + new URL('fx.js', me).href + '"><\/script>');
 })();

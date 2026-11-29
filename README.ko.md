@@ -70,6 +70,7 @@ python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 
 | `scripts/cutout.py` | 내 컴퓨터 배경 제거(ISNet, onnxruntime) · 확대 + 선명도 |
 | `assets/base.css` · `assets/base.js` | 장면 공통 스타일·도우미(`CI.fit` 글자 맞춤, 부품) |
 | `assets/fx.js` | 셰이더 · 3D(three.js) · 질감 · Canvas 효과 · 목업 · 손그림 선 |
+| `assets/gl-core.js` | GPU 공용 코어(시간을 받는 셰이더, three.js 도구) — studio 스킬의 영상 엔진도 움직이는 배경·3D 에 쓴다 |
 | `assets/templates/*.html` | 8개 템플릿 |
 | `references/` | 템플릿 항목 · 공급자 비교 · 직접 그리기 요령(영어 · `.ko.md` 한국어) |
 | `bench/` | 고정 비교 시험지 + 참조 그림(`codeimg.py bench`) |

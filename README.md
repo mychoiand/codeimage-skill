@@ -72,6 +72,7 @@ Or just ask Claude: *"make a thumbnail titled …"*, *"turn these four steps int
 | `scripts/cutout.py` | Local background removal (ISNet, onnxruntime) · upscale + sharpen |
 | `assets/base.css` · `assets/base.js` | Shared scene styles and helpers (`CI.fit` auto-fits text, kit parts) |
 | `assets/fx.js` | Shaders · 3D (three.js) · textures · Canvas effects · mockups · sketch lines |
+| `assets/gl-core.js` | Shared GPU core (shader presets with time, three.js kit) — also used by the studio skill's video engine for animated backgrounds and 3D |
 | `assets/templates/*.html` | The eight templates |
 | `references/` | Template fields · provider comparison · freehand drawing tips (each with a `.ko.md` pair) |
 | `docs/concepts-and-usage.md` | Concepts · usage · where tokens are spent · architecture (Korean: `.ko.md`) |

@@ -69,3 +69,5 @@ Materials: `color` (theme names like `'accent'` work) · `rough` · `metal` · `
 **Sketch** — `const sk = CI.sketch(svg, { stroke: 'var(--accent)' }); sk.arrow(x1, y1, x2, y2); sk.ellipse(cx, cy, rx, ry); sk.rect(x, y, w, h, { fill: 'var(--accent2)' })` (hachure) or `{ fill, solid: true }`.
 
 Examples: `examples/three_scene.html` · `examples/fx_scene.html`.
+
+**Shared core** — the shaders and the 3D kit live in `assets/gl-core.js` (`window.CIGL`, no dependencies). Shaders take a time uniform (`u_time`, `T` in GLSL; `CI.shader(name, { time })`); every preset at time 0 is the still you get here. The studio skill's video engine uses the same file (`GL.background`, `GL.three`), so a seed gives the same picture in an image and in the first frame of a video.

@@ -69,3 +69,5 @@ const [lx, ly] = t.toScreen(0, 1.2, 0);                                 // 3D �
 **손그림** — `const sk = CI.sketch(svg, { stroke: 'var(--accent)' }); sk.arrow(x1, y1, x2, y2); sk.ellipse(cx, cy, rx, ry); sk.rect(x, y, w, h, { fill: 'var(--accent2)' })`(빗금) 또는 `{ fill, solid: true }`.
 
 예시: `examples/three_scene.html` · `examples/fx_scene.html`.
+
+**공용 코어** — 셰이더와 3D 도구는 `assets/gl-core.js`(`window.CIGL`, 의존성 없음)에 있다. 셰이더는 시간 값(`u_time`, GLSL 에서 `T`; `CI.shader(이름, { time })`)을 받고, 시간 0 이면 여기서 만드는 정지 그림과 같다. studio 스킬의 영상 엔진이 같은 파일을 쓰므로(`GL.background`, `GL.three`) 같은 seed 면 이미지와 영상 첫 프레임이 같다.

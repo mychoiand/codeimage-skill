@@ -506,7 +506,8 @@ def cmd_render(a):
             theme["transparent"] = True
         out = Path(a.out).resolve() if a.out else (src.parent if not a.template else Path.cwd()) / f"{sid}.png"
         out.parent.mkdir(parents=True, exist_ok=True)
-        build = assemble(src, resolve_refs(json.loads(a.data) if a.data else {}, out.parent, Path.cwd()), theme, w, h, out.parent / ".build" / f"{sid}.html")
+        # build file named after the output (not the template), so parallel renders into one folder do not overwrite each other
+        build = assemble(src, resolve_refs(json.loads(a.data) if a.data else {}, out.parent, Path.cwd()), theme, w, h, out.parent / ".build" / f"{out.stem}.html")
         jobs.append({"id": sid, "html": str(build), "out": str(out), "width": w, "height": h, "scale": a.scale,
                      "transparent": a.transparent, "out_dir": str(out.parent)})
     ai_fail = locals().get("ai_fail", [])
