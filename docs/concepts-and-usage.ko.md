@@ -1,5 +1,7 @@
 # codeimage — 개념 · 사용법 · 토큰이 드는 곳 · 구조
 
+[English](concepts-and-usage.md) · **한국어**
+
 ![구조도](구조도.png)
 
 ## 1. 개념

@@ -1,62 +1,67 @@
 # codeimage-skill
 
-결제 없이 이미지를 만드는 Claude Code / Codex 스킬.
+**English** · [한국어](README.ko.md)
 
-- **코드 그림**: 장면을 HTML·CSS·SVG 로 그리고 헤드리스 Chrome(playwright-core)으로 PNG 를 찍는다. 썸네일·흐름도·막대 그래프·비교·숫자 카드·인용·목록·추상 배경 8개 템플릿 + 직접 그리기.
-- **무료 AI 그림**: Hugging Face 공개 Space(Krea-2·FLUX.2·MiniMax-H3·Qwen-Image, 익명 무료 GPU, 하루 약 3회). 직접 고르면 AI Horde(자원봉사 GPU, 매우 느림). 계정·키·결제 없음.
-- **합성**: AI 그림을 템플릿에 끼우고 제목·숫자는 코드로 얹는다(무료 모델은 한글을 못 쓴다).
+A Claude Code / Codex skill for making images **without paying for image generation**.
 
-## 설치
+- **Code images** — scenes are drawn in HTML · CSS · SVG and captured as PNG by headless Chrome (playwright-core). Eight templates (thumbnail, flow diagram, bar chart, comparison, stat card, quote, list, abstract background) plus a blank scene for freehand drawing.
+- **Free AI images** — public Hugging Face Spaces (Qwen-Image · Krea-2 · FLUX.2 · MiniMax-H3) on free shared GPUs, anonymously (about 3 runs per day). AI Horde (volunteer GPUs, very slow) when chosen explicitly. No account, key or payment.
+- **Composition** — put the AI picture into a template slot and set titles and numbers in code. Free models cannot write Korean (or reliably any) text; code can.
 
-한 줄 설치(내려받기 → 스킬 폴더 연결 → 의존성·글꼴 → 점검):
+## Install
+
+One line (download → link into the skill folders → dependencies and fonts → check):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mychoiand/codeimage-skill/main/install.sh | bash
 ```
 
-직접 설치:
+Manual:
 
 ```bash
 git clone https://github.com/mychoiand/codeimage-skill ~/codeimage-skill
 ln -s ~/codeimage-skill ~/.claude/skills/codeimage
-ln -s ~/codeimage-skill ~/.codex/skills/codeimage-skill        # Codex 도 쓸 때
-python3 ~/.claude/skills/codeimage/scripts/codeimg.py setup      # playwright-core 설치 + 글꼴
-python3 ~/.claude/skills/codeimage/scripts/codeimg.py preflight
+ln -s ~/codeimage-skill ~/.codex/skills/codeimage-skill        # if you also use Codex
+python3 ~/codeimage-skill/scripts/codeimg.py setup             # playwright-core + fonts
+python3 ~/codeimage-skill/scripts/codeimg.py preflight
 ```
 
-필요한 것: Python 3.9+ · Pillow · Node 18+ · Google Chrome. 글꼴(Pretendard·Noto Serif KR·Black Han Sans·Anton·JetBrains Mono, 모두 SIL OFL)은 studio 스킬과 같은 캐시(`~/.cache/studio/fonts`)를 쓰고, 없으면 내려받는다.
+Requirements: macOS or Linux · Python 3.9+ · Pillow · Node 18+ · Google Chrome. Fonts (Pretendard, Noto Serif KR, Black Han Sans, Anton, JetBrains Mono — all SIL OFL) are not bundled; they are downloaded into a shared cache (`~/.cache/studio/fonts`) on first setup.
 
-## 빠른 예
+## Quick examples
 
 ```bash
 K=~/.claude/skills/codeimage/scripts
-python3 $K/codeimg.py render --template thumbnail --data '{"title": "토큰은 글자가 아니다", "highlight": "글자"}' --out thumb.png
-python3 $K/codeimg.py gen "a cozy desk at night, laptop with charts" --style photo --space left --out bg.png
-python3 $K/codeimg.py render examples/demo.json
+python3 $K/codeimg.py render --template thumbnail --data '{"title": "Tokens are not characters", "highlight": "characters"}' --out thumb.png
+python3 $K/codeimg.py gen "a cozy desk at night, laptop with charts" --style photo --space left --model qwen --out bg.png
+python3 $K/codeimg.py render examples/demo.json      # AI picture → template composition set
 ```
 
-## 구성
+Or just ask Claude: *"make a thumbnail titled …"*, *"turn these four steps into a flow diagram image"*.
 
-| 파일 | 하는 일 |
+## Layout
+
+| Path | Purpose |
 | --- | --- |
-| `SKILL.md` | Claude 가 읽는 사용 규칙(짧게 유지) |
-| `scripts/codeimg.py` | 명령 진입점: preflight · setup · templates · new · render · gen · sheet |
-| `scripts/render.mjs` | HTML → PNG (시스템 Chrome) |
-| `scripts/hf_image.py` | Hugging Face 공개 Space(Gradio API) 호출 |
-| `scripts/horde_image.py` | AI Horde 익명 호출 + 무료 확대 |
-| `scripts/post.py` | 프롬프트 프리셋 · 색 맞춤 후처리 |
-| `assets/base.css` · `assets/base.js` | 장면 공통 스타일·도우미(`CI.fit` 글자 맞춤 등) |
-| `assets/templates/*.html` | 8개 템플릿 |
-| `references/` | 템플릿 항목 · 공급자 비교 · 직접 그리기 요령 |
-| `docs/개념과_사용법.md` | 개념 · 사용법 · 토큰이 드는 곳 · 구조도 |
+| `SKILL.md` | Rules Claude reads (kept short) · Korean: `SKILL.ko.md` |
+| `scripts/codeimg.py` | Entry point: preflight · setup · templates · new · render · gen · sheet |
+| `scripts/render.mjs` | HTML → PNG with the system Chrome |
+| `scripts/hf_image.py` | Public Hugging Face Spaces (Gradio API) |
+| `scripts/horde_image.py` | AI Horde, anonymous + free 2× upscale |
+| `scripts/post.py` | Prompt style presets · colour grading |
+| `assets/base.css` · `assets/base.js` | Shared scene styles and helpers (`CI.fit` auto-fits text, etc.) |
+| `assets/templates/*.html` | The eight templates |
+| `references/` | Template fields · provider comparison · freehand drawing tips (each with a `.ko.md` pair) |
+| `docs/concepts-and-usage.md` | Concepts · usage · where tokens are spent · architecture (Korean: `.ko.md`) |
+| `install.sh` | One-line installer |
 
-## 점검
+## Check
 
 ```bash
-scripts/selftest.sh          # 템플릿 9장(약 30초), AI 는 부르지 않음
-scripts/selftest.sh --ai     # + AI Horde 한 장(수 분)
+scripts/selftest.sh          # 9 template renders (~30 s), no AI calls
+scripts/selftest.sh --ai     # + one AI Horde image (minutes)
 ```
 
-## 라이선스·주의
+## License and notes
 
-코드는 [MIT 라이선스](LICENSE). 글꼴(Pretendard·Noto Serif KR·Black Han Sans·Anton·JetBrains Mono)은 저장소에 들어 있지 않고 설치 때 내려받으며 각각 SIL OFL 을 따른다. 무료 AI 그림의 사용 조건은 각 모델 라이선스(FLUX.2 dev·Krea-2 등 비상업 조건이 있는 것 포함)를 따른다 — 상업적으로 쓰려면 모델 라이선스를 먼저 확인한다. 프롬프트는 공개 서비스로 전송되므로 개인 정보를 넣지 않는다.
+Code is under the [MIT License](LICENSE). Fonts are downloaded at setup and follow SIL OFL. Free AI images follow each model's own licence (some, e.g. FLUX.2 dev and Krea-2, are non-commercial) — check before commercial use. Prompts are sent to public services, so never include personal data.

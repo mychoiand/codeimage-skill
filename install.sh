@@ -28,4 +28,4 @@ fi
 
 PATH="$(dirname "$NODE"):$PATH" python3 "$DIR/scripts/codeimg.py" setup
 PATH="$(dirname "$NODE"):$PATH" python3 "$DIR/scripts/codeimg.py" preflight
-echo "✓ 설치 끝 — Claude 에게 '썸네일 만들어줘'처럼 말하거나 문서: $DIR/docs/개념과_사용법.md"
+echo "✓ Done / 설치 끝 — docs: $DIR/docs/concepts-and-usage.md (한국어: concepts-and-usage.ko.md)"
