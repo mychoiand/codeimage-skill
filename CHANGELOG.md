@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-11-29 — 설치 스크립트
+- `install.sh`: 내려받기(또는 갱신) → `~/.claude/skills/codeimage`·`~/.codex/skills/codeimage-skill` 연결 → `codeimg.py setup`·`preflight`.
+
 ## 2026-11-29 — 처음 만듦
 - 코드 그림: HTML·CSS·SVG 장면 → 헤드리스 Chrome PNG(`render.mjs`), 8개 템플릿(thumbnail·plate·flow·bars·compare·stat·quote·list), 직접 그리기 틀(`new`), 모아 보기(`sheet`).
 - 글자 맞춤(`CI.fit`): 실제 글자 범위로 재고 글자 크기 15% 까지 여유. 크기를 재기 전에 선언된 글꼴을 모두 먼저 불러 측정값이 비는 문제를 막음.

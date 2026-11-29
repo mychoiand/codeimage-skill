@@ -8,6 +8,14 @@
 
 ## 설치
 
+한 줄 설치(내려받기 → 스킬 폴더 연결 → 의존성·글꼴 → 점검):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mychoiand/codeimage-skill/main/install.sh | bash
+```
+
+직접 설치:
+
 ```bash
 git clone https://github.com/mychoiand/codeimage-skill ~/codeimage-skill
 ln -s ~/codeimage-skill ~/.claude/skills/codeimage
