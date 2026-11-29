@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage-template
+번호 목록·요약 카드(핵심 정리·체크리스트). 5개 넘으면 가로 화면에서 2열.
+data: title · kicker · items(필수, 글 또는 {title, note} 목록, 2~8개) · caption · numbered(true 기본 — false 면 체크 표시)
+-->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .wrap { position: absolute; inset: 0; padding: calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
+  .kicker { font-size: calc(var(--u) * 2.4); letter-spacing: .1em; }
+  .title { font-size: calc(var(--u) * 6.4); height: calc(var(--u) * 9); flex: none; }
+  .items { flex: 1; display: grid; gap: calc(var(--u) * 1.8); min-height: 0; grid-auto-rows: 1fr; }
+  .items.two { grid-template-columns: 1fr 1fr; }
+  .it { display: flex; align-items: center; gap: calc(var(--u) * 2.2); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.6); min-height: 0; }
+  .no { flex: none; width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); border-radius: calc(var(--u) * 1.4); background: var(--accent); color: #fff;
+        display: flex; align-items: center; justify-content: center; font-family: var(--num); font-size: calc(var(--u) * 3.2); }
+  .tx { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .t { font-weight: 800; font-size: calc(var(--u) * 3.6); letter-spacing: -.02em; line-height: 1.25; }
+  .n { color: var(--dim); font-size: calc(var(--u) * 2.6); line-height: 1.4; margin-top: calc(var(--u) * .5); }
+  .caption { color: var(--dim); font-size: calc(var(--u) * 2.2); flex: none; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { data: d, h, s, u } = CI;
+  const items = (d.items || []).slice(0, 8);
+  const box = h('div', { class: 'items' + (items.length > 5 && CI.shape === 'wide' ? ' two' : '') });
+  items.forEach((it, i) => {
+    const o = typeof it === 'string' ? { title: it } : it;
+    let badge;
+    if (d.numbered === false) {
+      badge = h('div', { class: 'no' });
+      const svg = CI.svgRoot(24, 24, { width: '60%', height: '60%' });
+      svg.append(s('path', { d: 'M5 12.5l4.5 4.5L19 7.5', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      badge.append(svg);
+    } else badge = h('div', { class: 'no', text: i + 1 });
+    box.append(h('div', { class: 'it card' }, badge, h('div', { class: 'tx fit' }, h('div', { class: 't', text: o.title || '' }), o.note && h('div', { class: 'n', text: o.note }))));
+  });
+  const title = d.title ? h('div', { class: 'title display fit' }, CI.mark(d.title, d.highlight)) : null;
+  CI.stage().append(h('div', { class: 'wrap' }, d.kicker && h('div', { class: 'kicker', text: d.kicker }), title, box,
+    d.caption && h('div', { class: 'caption', text: d.caption })));
+  if (title) CI.fit(title, { max: u * 6.4, min: u * 3 });
+  document.querySelectorAll('.tx').forEach((el) => CI.fit(el, { max: u * 3.6, min: u * 1.8 }));
+});
+</script>
+</body></html>

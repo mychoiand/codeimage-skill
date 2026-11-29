@@ -1,0 +1,277 @@
+{
+ "outdir": "out",
+ "size": "16:9",
+ "scale": 2,
+ "theme": {
+  "mode": "light",
+  "accent": "#2563eb",
+  "accent2": "#f59e0b"
+ },
+ "shots": [
+  {
+   "id": "art",
+   "prompt": "a glowing neural network made of layered translucent paper, pastel blue and warm amber light",
+   "style": "editorial",
+   "model": "qwen",
+   "seed": 7
+  },
+  {
+   "id": "01_thumbnail",
+   "template": "thumbnail",
+   "data": {
+    "kicker": "codeimage · 예시",
+    "title": "코드로 그린 썸네일",
+    "highlight": "코드",
+    "subtitle": "제목 길이에 맞춰 글자 크기가 저절로 맞춰진다",
+    "badge": "결제 0원",
+    "number": "PNG"
+   }
+  },
+  {
+   "id": "02_thumbnail_ai",
+   "template": "thumbnail",
+   "data": {
+    "kicker": "AI 그림 + 코드 글자",
+    "title": "종이로 접은 신경망",
+    "highlight": "신경망",
+    "subtitle": "그림은 무료 Qwen-Image, 글자는 코드로 — 한글이 깨지지 않는다",
+    "image": "@art"
+   }
+  },
+  {
+   "id": "03_thumbnail_tall",
+   "template": "thumbnail",
+   "size": "9:16",
+   "theme": {
+    "mode": "dark",
+    "accent": "#a78bfa"
+   },
+   "data": {
+    "kicker": "세로 표지",
+    "title": "같은 데이터, 세로 화면",
+    "highlight": "세로",
+    "subtitle": "16:9 · 9:16 · 1:1 · 4:5 어디서나 배치가 바뀐다",
+    "number": "9:16"
+   }
+  },
+  {
+   "id": "04_flow",
+   "template": "flow",
+   "data": {
+    "kicker": "흐름도",
+    "title": "이미지 한 장이 만들어지는 과정",
+    "steps": [
+     {
+      "label": "요청",
+      "note": "썸네일 만들어줘"
+     },
+     {
+      "label": "계획",
+      "note": "spec.json 몇 줄"
+     },
+     {
+      "label": "렌더",
+      "note": "Chrome 이 PNG 로"
+     },
+     {
+      "label": "검수",
+      "note": "모아 보기 한 장"
+     }
+    ],
+    "active": 3
+   }
+  },
+  {
+   "id": "05_flow_tall",
+   "template": "flow",
+   "size": "9:16",
+   "data": {
+    "title": "합성 순서",
+    "steps": [
+     {
+      "label": "AI 그림",
+      "note": "글자 없이, 여백을 두고"
+     },
+     {
+      "label": "색 맞춤",
+      "note": "테마 색으로 살짝"
+     },
+     {
+      "label": "템플릿",
+      "note": "그림을 칸에 끼움"
+     },
+     {
+      "label": "글자",
+      "note": "한글 제목은 코드로"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06_bars",
+   "template": "bars",
+   "data": {
+    "kicker": "실측",
+    "title": "그림 한 장 걸린 시간",
+    "unit": "초",
+    "bars": [
+     {
+      "label": "Qwen-Image",
+      "value": 17.0,
+      "display": "17.0초",
+      "note": "Hugging Face 무료"
+     },
+     {
+      "label": "FLUX.1 Krea",
+      "value": 23.4,
+      "note": "Hugging Face 무료"
+     },
+     {
+      "label": "코드 템플릿",
+      "value": 1.2,
+      "note": "내 컴퓨터 Chrome"
+     }
+    ],
+    "highlight": 3,
+    "caption": "2026-11-29 한 번씩 잰 값 · 같은 프롬프트 · 대기·내려받기 포함"
+   }
+  },
+  {
+   "id": "07_compare",
+   "template": "compare",
+   "data": {
+    "title": "세 가지 그리기",
+    "columns": [
+     {
+      "tag": "무제한",
+      "title": "코드 그림",
+      "items": [
+       "한글·숫자 정확",
+       "같은 입력 → 같은 그림",
+       "질감은 못 냄"
+      ]
+     },
+     {
+      "tag": "하루 몇 장",
+      "title": "무료 AI",
+      "items": [
+       "사진·일러스트 질감",
+       "글자는 못 씀",
+       "익명 한도"
+      ]
+     },
+     {
+      "tag": "추천",
+      "title": "합성",
+      "items": [
+       "그림은 AI",
+       "글자는 코드",
+       "썸네일·표지"
+      ]
+     }
+    ],
+    "pick": 3
+   }
+  },
+  {
+   "id": "08_stat",
+   "template": "stat",
+   "data": {
+    "kicker": "비용",
+    "value": "0원",
+    "label": "이미지 한 장을 만드는 비용",
+    "context": "코드 렌더는 내 컴퓨터, AI 그림은 무료 공개 GPU 만 쓴다",
+    "source": "codeimage"
+   }
+  },
+  {
+   "id": "09_stat_image",
+   "template": "stat",
+   "size": "9:16",
+   "data": {
+    "kicker": "무료 AI 배경 + 코드 숫자",
+    "value": "3회",
+    "label": "익명 무료 AI 하루 실행 한도",
+    "context": "로그인 없이 세 번째 실행 뒤 'quota exceeded' (실측)",
+    "image": "@art"
+   }
+  },
+  {
+   "id": "10_quote",
+   "template": "quote",
+   "theme": {
+    "font": "serif"
+   },
+   "data": {
+    "quote": "질감은 AI 에게, 글자는 코드에게",
+    "highlight": "글자는 코드",
+    "by": "codeimage 원칙"
+   }
+  },
+  {
+   "id": "11_list",
+   "template": "list",
+   "data": {
+    "kicker": "요령",
+    "title": "좋은 썸네일 다섯 가지",
+    "items": [
+     {
+      "title": "제목은 짧게",
+      "note": "12자 안팎이 가장 크게 보인다"
+     },
+     {
+      "title": "강조는 한 곳",
+      "note": "highlight 로 한 단어만"
+     },
+     {
+      "title": "여백을 남긴다",
+      "note": "AI 그림은 space 로 자리 비우기"
+     },
+     {
+      "title": "색은 테마 하나",
+      "note": "accent 두세 가지"
+     },
+     {
+      "title": "모아 보기로 검수",
+      "note": "여러 장을 한 번에"
+     }
+    ]
+   }
+  },
+  {
+   "id": "12_plate_waves",
+   "template": "plate",
+   "theme": {
+    "mode": "dark"
+   },
+   "data": {
+    "style": "waves",
+    "seed": 5,
+    "quiet": "top"
+   }
+  },
+  {
+   "id": "13_plate_rings",
+   "template": "plate",
+   "theme": {
+    "mode": "dark",
+    "accent": "#22d3ee",
+    "accent2": "#a78bfa"
+   },
+   "data": {
+    "style": "rings",
+    "seed": 2
+   }
+  },
+  {
+   "id": "14_plate_dots",
+   "template": "plate",
+   "size": "1:1",
+   "data": {
+    "style": "dots",
+    "seed": 9,
+    "quiet": "none"
+   }
+  }
+ ]
+}

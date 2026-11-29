@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage 구조도(직접 그리기 예시). 렌더: codeimg.py render docs/diagram.html --size 1920x1240 --out docs/구조도.png -->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  :root { --claude: #7c3aed; --cloud: #ea580c; --local: #059669; }
+  #stage { background: #f6f5f1; }
+  .box { position: absolute; background: #fff; border: 1.5px solid #e3e1da; border-radius: 18px; box-shadow: 0 2px 6px rgba(15,20,30,.05), 0 18px 40px rgba(15,20,30,.06); }
+  .zone { position: absolute; border-radius: 26px; border: 2px dashed; }
+  .zlabel { position: absolute; font-weight: 800; font-size: 22px; letter-spacing: -.01em; padding: 4px 14px; border-radius: 99px; color: #fff; }
+  .t { font-weight: 800; font-size: 25px; letter-spacing: -.02em; line-height: 1.2; }
+  .d { color: #5b6270; font-size: 18px; line-height: 1.42; margin-top: 6px; }
+  .mono { font-family: var(--mono); font-size: 16px; color: #374151; }
+  .pill { display: inline-block; font-size: 15px; font-weight: 700; padding: 3px 10px; border-radius: 99px; margin: 6px 6px 0 0; }
+  .p-claude { background: #f3e8ff; color: var(--claude); }
+  .p-cloud { background: #ffedd5; color: var(--cloud); }
+  .p-local { background: #d1fae5; color: var(--local); }
+  .step { position: absolute; left: 22px; right: 22px; padding: 14px 16px 14px 60px; border-radius: 14px; background: #faf7ff; border: 1px solid #ede4fe; }
+  .step .no { position: absolute; left: 14px; top: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--claude); color: #fff;
+              display: flex; align-items: center; justify-content: center; font-family: var(--num); font-size: 19px; }
+  .tok { position: absolute; right: 14px; top: 12px; font-family: var(--num); font-size: 19px; color: var(--claude); }
+  .head { position: absolute; left: 70px; top: 48px; }
+  .head .k { font-family: var(--mono); color: var(--claude); font-weight: 700; letter-spacing: .12em; font-size: 17px; }
+  .head h1 { margin: 8px 0 0; font-size: 50px; letter-spacing: -.035em; font-weight: 900; }
+  .head p { margin: 6px 0 0; color: #5b6270; font-size: 21px; }
+  .legend { position: absolute; left: 70px; bottom: 40px; display: flex; gap: 34px; font-size: 19px; color: #374151; align-items: center; }
+  .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; margin-right: 9px; vertical-align: -3px; }
+  svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+</style>
+</head><body><div id="stage">
+  <div class="head">
+    <div class="k">CODEIMAGE · ARCHITECTURE</div>
+    <h1>어디서 무엇이 돌고, 어디서 토큰이 드나</h1>
+    <p>그림을 만드는 일은 내 컴퓨터와 무료 공개 GPU 가 하고, Claude 토큰은 "결정·글쓰기·검수"에만 든다</p>
+  </div>
+
+  <!-- 사용자 -->
+  <div class="box" style="left:70px; top:420px; width:220px; height:170px; padding:22px;">
+    <div class="t">사용자 요청</div>
+    <div class="d">"썸네일 만들어줘"<br>"흐름도 이미지"</div>
+  </div>
+
+  <!-- Claude -->
+  <div class="zone" style="left:330px; top:196px; width:430px; height:828px; border-color:#c4b5fd; background:rgba(124,58,237,.035);"></div>
+  <div class="zlabel" style="left:356px; top:178px; background:var(--claude);">Claude (구독 사용량 = 토큰)</div>
+  <div class="step" style="left:352px; width:386px; top:236px; height:150px;">
+    <div class="no">1</div><div class="tok">≈1.7k</div>
+    <div class="t" style="font-size:22px">SKILL.md 읽기</div>
+    <div class="d" style="font-size:16px">길 고르기 규칙 · 명령. 필요할 때만 references/(0.7~1.2k씩)</div>
+  </div>
+  <div class="step" style="left:352px; width:386px; top:402px; height:170px;">
+    <div class="no">2</div><div class="tok">0.3~6k</div>
+    <div class="t" style="font-size:22px">spec.json · 장면 쓰기</div>
+    <div class="d" style="font-size:16px">템플릿이면 짧은 JSON(0.3~1k). 직접 그리기 HTML/SVG 는 장면당 2~6k 출력</div>
+  </div>
+  <div class="step" style="left:352px; width:386px; top:588px; height:150px;">
+    <div class="no">3</div><div class="tok">≈0.1~0.5k</div>
+    <div class="t" style="font-size:22px">명령 실행 · 보고 읽기</div>
+    <div class="d" style="font-size:16px">codeimg.py render / gen 결과 줄(✓ △ ✗)</div>
+  </div>
+  <div class="step" style="left:352px; width:386px; top:754px; height:170px;">
+    <div class="no">4</div><div class="tok">≈1.6k/장</div>
+    <div class="t" style="font-size:22px">눈으로 검수</div>
+    <div class="d" style="font-size:16px">이미지 Read 는 장마다 입력 토큰 → 모아 보기 1장으로 여러 장을 한 번에</div>
+  </div>
+  <div class="d" style="position:absolute; left:352px; top:944px; width:390px; font-size:15px;">그림 생성 자체(GPU·Chrome)는 Claude 토큰을 쓰지 않는다</div>
+
+  <!-- 내 컴퓨터 -->
+  <div class="zone" style="left:800px; top:196px; width:640px; height:828px; border-color:#6ee7b7; background:rgba(5,150,105,.035);"></div>
+  <div class="zlabel" style="left:826px; top:178px; background:var(--local);">내 컴퓨터 · codeimg.py (무료)</div>
+
+  <div class="box" style="left:830px; top:240px; width:280px; height:150px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">AI 경로 · post.py</div>
+    <div class="d" style="font-size:16px">영어 묘사 + 화풍 프리셋 + 여백 지시 + "글자 없음"</div>
+  </div>
+  <div class="box" style="left:1140px; top:240px; width:270px; height:150px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">hf · horde 호출</div>
+    <div class="mono" style="margin-top:8px">hf_image.py<br>horde_image.py</div>
+    <div class="d" style="font-size:15px">기본 HF · Horde 는 직접 고를 때</div>
+  </div>
+  <div class="box" style="left:1140px; top:420px; width:270px; height:132px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">맞춤 · 색 보정</div>
+    <div class="d" style="font-size:16px">비율 자르기 · grade(PIL)<br>후보 여러 장 → 고르기</div>
+  </div>
+
+  <div class="box" style="left:830px; top:600px; width:280px; height:170px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">코드 경로 · 장면</div>
+    <div class="mono" style="margin-top:8px">templates/*.html<br>scene.html (직접)</div>
+    <div class="d" style="font-size:15px">+ base.css · base.js · 글꼴</div>
+  </div>
+  <div class="box" style="left:1140px; top:600px; width:270px; height:170px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">render.mjs</div>
+    <div class="d" style="font-size:16px">Playwright → 시스템 Chrome(헤드리스)이 HTML 을 PNG 로 찍음<br>글자는 CI.fit 이 자동 맞춤</div>
+  </div>
+  <div class="box" style="left:830px; top:810px; width:580px; height:96px; padding:16px 20px; background:#f0fdf8; border-color:#a7f3d0;">
+    <div class="t" style="font-size:21px">합성: AI 그림 "@art" → 템플릿 image 슬롯 → 한글 제목은 코드로</div>
+  </div>
+  <div class="box" style="left:830px; top:924px; width:580px; height:70px; padding:14px 20px;">
+    <div class="mono" style="font-size:17px">out/*.png  ·  sheet.png(모아 보기)  →  ④ 검수로</div>
+  </div>
+
+  <!-- 외부 무료 GPU -->
+  <div class="zone" style="left:1480px; top:196px; width:380px; height:600px; border-color:#fdba74; background:rgba(234,88,12,.035);"></div>
+  <div class="zlabel" style="left:1506px; top:178px; background:var(--cloud);">외부 무료 GPU (결제 없음)</div>
+  <div class="box" style="left:1505px; top:240px; width:330px; height:250px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">Hugging Face 공개 Space</div>
+    <div class="d" style="font-size:16px">krea2 · flux2-klein · flux2 · minimax · qwen</div>
+    <span class="pill p-cloud">익명 하루 약 3회</span><span class="pill p-cloud">장당 10~60초</span><span class="pill p-cloud">품질 최상</span>
+    <div class="d" style="font-size:15px; margin-top:10px">프롬프트가 공개 Space 로 전송된다</div>
+  </div>
+  <div class="box" style="left:1505px; top:520px; width:330px; height:240px; padding:18px 20px;">
+    <div class="t" style="font-size:22px">AI Horde</div>
+    <div class="d" style="font-size:16px">자원봉사 GPU · SDXL 급 · 무료 2배 확대</div>
+    <span class="pill p-cloud">장수 무제한</span><span class="pill p-cloud">익명 대기 ~20분</span>
+    <div class="d" style="font-size:15px; margin-top:10px">실측: 20분 대기 후 필터 오탐 → 직접 고를 때만</div>
+  </div>
+  <div class="box" style="left:1505px; top:830px; width:330px; height:164px; padding:18px 20px; background:#fbfbfa;">
+    <div class="t" style="font-size:20px; color:#9aa3b2">쓰지 않는 것</div>
+    <div class="d" style="font-size:15px">ChatGPT·Codex 이미지(구독) · Gemini 이미지(유료) · Pollinations(결제 요구) · 계정이 필요한 무료 할당</div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--claude)"></i>Claude 토큰이 드는 곳</span>
+    <span><i style="background:var(--local)"></i>내 컴퓨터에서 무료로 도는 곳</span>
+    <span><i style="background:var(--cloud)"></i>외부 무료 GPU(익명 한도·대기열)</span>
+    <span style="color:#9aa3b2">토큰 수는 대략값(한글 1자 ≈ 0.85토큰, 이미지 1568px ≈ 1.6k)</span>
+  </div>
+
+  <svg class="wires" viewBox="0 0 1920 1240">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4b5563"/></marker>
+      <marker id="ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ea580c"/></marker>
+      <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+    </defs>
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M290 505 L346 505" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M738 487 C 770 487, 770 315, 826 315" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M738 487 C 770 487, 770 685, 826 685" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1110 315 L1136 315" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1410 300 L1500 330" stroke="#ea580c" marker-end="url(#ac)"/>
+      <path d="M1500 380 L1414 360" stroke="#ea580c" marker-end="url(#ac)" stroke-dasharray="2 0"/>
+      <path d="M1410 372 C 1460 420, 1460 600, 1500 620" stroke="#ea580c" stroke-dasharray="8 8" marker-end="url(#ac)"/>
+      <path d="M1275 390 L1275 416" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1110 685 L1136 685" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1275 552 C 1275 580, 1060 580, 1000 596" stroke="#059669" stroke-dasharray="6 6" marker-end="url(#a)"/>
+      <path d="M1275 770 L1275 806" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M1120 906 L1120 920" stroke="#4b5563" marker-end="url(#a)"/>
+      <path d="M826 960 C 780 960, 780 840, 742 840" stroke="#7c3aed" marker-end="url(#ap)"/>
+    </g>
+  </svg>
+</div>
+<script>CI.run(() => {});</script>
+</body></html>

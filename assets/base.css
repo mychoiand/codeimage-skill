@@ -1,0 +1,38 @@
+/* codeimage 공통 스타일. 모든 장면(템플릿·직접 그린 HTML)이 불러온다.
+   크기 단위: --u = 짧은 변의 1% (px). 같은 장면이 16:9·9:16·1:1 어디서나 비율대로 커진다. */
+:root {
+  --bg: #f7f6f2; --fg: #14161a; --dim: #5b6270; --card: #ffffff; --line: #e3e1da;
+  --accent: #2563eb; --accent2: #f59e0b; --accent3: #10b981;
+  --sans: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --serif: "Noto Serif KR", serif;
+  --impact: "Black Han Sans", "Pretendard", sans-serif;
+  --num: "Anton", "Pretendard", sans-serif;
+  --mono: "JetBrains Mono", Menlo, monospace;
+  --display: var(--sans);
+  --display-weight: 800;
+}
+body.dark {
+  --bg: #0e1116; --fg: #f3f4f6; --dim: #9aa3b2; --card: #171b22; --line: #2a303a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: transparent; }
+body {
+  width: var(--W); height: var(--H); overflow: hidden;
+  font-family: var(--sans); color: var(--fg);
+  -webkit-font-smoothing: antialiased; font-kerning: normal;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+#stage { position: relative; width: var(--W); height: var(--H); overflow: hidden; background: var(--bg); }
+body.transparent #stage { background: transparent; }
+
+/* 자주 쓰는 조각 */
+.display { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: -0.035em; line-height: 1.08; }
+.kicker { font-family: var(--mono); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.dim { color: var(--dim); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--u) * 2.2);
+        box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgba(15, 20, 30, .08); }
+body.dark .card { box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgba(0, 0, 0, .35); }
+.fit { overflow: hidden; }              /* CI.fit() 대상: 크기가 정해진 상자 */
+em.hl { font-style: normal; color: var(--accent); }
+.abs { position: absolute; }
+.fill { position: absolute; inset: 0; }

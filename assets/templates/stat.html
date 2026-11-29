@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage-template
+숫자 하나를 크게(핵심 수치 카드·쇼츠 표지).
+data: value(필수, 예 "95.26%") · label(숫자가 뜻하는 것) · kicker · context(한두 줄 설명) · source(출처, 아래 작게)
+      trend(up | down — 작은 화살표) · image(뒤에 깔 그림 "@샷id"·경로, 어둡게 덮어 글자를 살린다)
+-->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,12,16,.86) 0%, rgba(10,12,16,.62) 55%, rgba(10,12,16,.25) 100%); }
+  body.tall .shade { background: linear-gradient(0deg, rgba(10,12,16,.9) 0%, rgba(10,12,16,.6) 55%, rgba(10,12,16,.2) 100%); }
+  body.img { --fg: #f5f6f8; --dim: #c9ced8; }
+  .wrap { position: absolute; inset: 0; padding: calc(var(--u) * 8); display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2); }
+  body.tall .wrap { justify-content: flex-end; padding-bottom: calc(var(--u) * 14); }
+  .kicker { font-size: calc(var(--u) * 2.6); letter-spacing: .1em; }
+  .value { font-family: var(--num); color: var(--accent); line-height: .95; height: calc(var(--u) * 30); font-size: calc(var(--u) * 26);
+           display: flex; align-items: center; gap: calc(var(--u) * 2); white-space: nowrap; }
+  body.img .value { color: #fff; }
+  .value svg { height: .42em; width: .42em; flex: none; }
+  .label { font-weight: 800; font-size: calc(var(--u) * 5); letter-spacing: -.03em; line-height: 1.15; max-height: calc(var(--u) * 12); }
+  .ctx { color: var(--dim); font-size: calc(var(--u) * 2.8); line-height: 1.45; max-width: 70ch; max-height: calc(var(--u) * 13); }
+  .src { position: absolute; left: calc(var(--u) * 8); bottom: calc(var(--u) * 5); color: var(--dim); font-family: var(--mono); font-size: calc(var(--u) * 1.9); }
+  .bar { width: calc(var(--u) * 10); height: calc(var(--u) * .9); border-radius: 99px; background: var(--accent); }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(async () => {
+  const { data: d, h, s, u } = CI;
+  const st = CI.stage();
+  if (d.image) {
+    document.body.classList.add('img');
+    const img = h('img', { class: 'bgimg', src: d.image, alt: '' });
+    st.append(img, h('div', { class: 'shade' }));
+    await img.decode().catch(() => CI.warn('그림을 못 불렀다: ' + d.image));
+  }
+  const val = h('div', { class: 'value fit' }, h('span', { text: d.value ?? '—' }));
+  if (d.trend === 'up' || d.trend === 'down') {
+    const up = d.trend === 'up';
+    const svg = CI.svgRoot(24, 24);
+    svg.append(s('path', { d: up ? 'M12 4l8 10h-5v6H9v-6H4z' : 'M12 20l8-10h-5V4H9v6H4z', fill: up ? 'var(--accent3)' : '#ef4444' }));
+    val.append(svg);
+  }
+  st.append(h('div', { class: 'wrap' }, d.kicker && h('div', { class: 'kicker', text: d.kicker }), val, h('div', { class: 'bar' }),
+    d.label && h('div', { class: 'label fit', text: d.label }), d.context && h('div', { class: 'ctx fit', text: d.context })));
+  if (d.source) st.append(h('div', { class: 'src', text: d.source }));
+  CI.fit(val, { max: u * 26, min: u * 6 });
+  document.querySelectorAll('.label').forEach((el) => CI.fit(el, { max: u * 5, min: u * 2.6 }));
+  document.querySelectorAll('.ctx').forEach((el) => CI.fit(el, { max: u * 2.8, min: u * 1.8 }));
+});
+</script>
+</body></html>

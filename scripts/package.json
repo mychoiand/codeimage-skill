@@ -1,0 +1,9 @@
+{
+  "name": "codeimage-scripts",
+  "private": true,
+  "type": "module",
+  "description": "codeimage 스킬 렌더러 의존성. 시스템 Chrome 을 쓰므로 브라우저를 내려받지 않는다.",
+  "dependencies": {
+    "playwright-core": "^1.60.0"
+  }
+}

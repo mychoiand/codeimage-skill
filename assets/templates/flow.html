@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage-template
+흐름도: 단계 2~6개를 화살표로 잇는다(가로 화면은 왼→오, 세로 화면은 위→아래).
+data: title · kicker · steps(필수, [{label, note}] — label 12자 안팎, note 24자 안팎) · caption(아래 설명) · active(강조할 단계 번호, 1부터)
+-->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .wrap { position: absolute; inset: 0; padding: calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 2.4); }
+  .kicker { font-size: calc(var(--u) * 2.4); letter-spacing: .1em; }
+  .title { font-size: calc(var(--u) * 6.4); height: calc(var(--u) * 9); flex: none; }
+  .body { flex: 1; display: flex; align-items: center; min-height: 0; }
+  .row { width: 100%; display: flex; align-items: stretch; gap: calc(var(--u) * 1.4); }
+  body.tall .row, body.square .row { flex-direction: column; }
+  .step { flex: 1; position: relative; padding: calc(var(--u) * 3.6) calc(var(--u) * 3); display: flex; flex-direction: column;
+          gap: calc(var(--u) * 2); min-width: 0; }
+  body.tall .step, body.square .step { flex-direction: row; align-items: center; padding: calc(var(--u) * 3) calc(var(--u) * 3.4); gap: calc(var(--u) * 3); }
+  .no { width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); border-radius: 50%; background: var(--accent); color: #fff; flex: none;
+        display: flex; align-items: center; justify-content: center; font-family: var(--num); font-size: calc(var(--u) * 3.4); }
+  .tx { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); min-width: 0; flex: 1; }
+  .label { font-weight: 800; font-size: calc(var(--u) * 4.4); line-height: 1.2; letter-spacing: -.025em; max-height: calc(var(--u) * 11); }
+  .note { color: var(--dim); font-size: calc(var(--u) * 3); line-height: 1.38; max-height: calc(var(--u) * 8.5); }
+  .step.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgba(37,99,235,.28); }
+  .step.on .no { background: #fff; color: var(--accent); }
+  .step.on .note { color: rgba(255,255,255,.86); }
+  .arrow { flex: none; align-self: center; color: var(--accent); width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); }
+  body.tall .arrow, body.square .arrow { transform: rotate(90deg); }
+  .caption { color: var(--dim); font-size: calc(var(--u) * 2.3); flex: none; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { data: d, h, s, u } = CI;
+  const steps = (d.steps || []).slice(0, 6);
+  if (steps.length < 2) CI.warn('steps 는 2개 이상');
+  const row = h('div', { class: 'row' });
+  steps.forEach((st, i) => {
+    if (i) row.append(CI.svgRoot(24, 24, { class: 'arrow' }).appendChild(s('path', { d: 'M5 12h12M12 6l6 6-6 6', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })).parentNode);
+    const label = h('div', { class: 'label fit', text: st.label || '' });
+    const note = st.note ? h('div', { class: 'note fit', text: st.note }) : null;
+    row.append(h('div', { class: 'step card' + (d.active === i + 1 ? ' on' : '') }, h('div', { class: 'no', text: i + 1 }), h('div', { class: 'tx' }, label, note)));
+  });
+  const title = d.title ? h('div', { class: 'title display fit' }, CI.mark(d.title, d.highlight)) : null;
+  CI.stage().append(h('div', { class: 'wrap' }, d.kicker && h('div', { class: 'kicker', text: d.kicker }), title, h('div', { class: 'body' }, row),
+    d.caption && h('div', { class: 'caption', text: d.caption })));
+  if (title) CI.fit(title, { max: u * 6.4, min: u * 3 });
+  document.querySelectorAll('.label').forEach((el) => CI.fit(el, { max: u * 4.4, min: u * 2.2 }));
+  document.querySelectorAll('.note').forEach((el) => CI.fit(el, { max: u * 3, min: u * 1.7 }));
+});
+</script>
+</body></html>

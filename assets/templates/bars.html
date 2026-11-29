@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage-template
+가로 막대 그래프(값 비교). 막대 길이는 실제 값 비율 — 값을 지어내지 말 것.
+data: title · kicker · bars(필수, [{label, value(숫자), display(보여 줄 글, 생략하면 value), note}]) · unit(값 뒤 단위)
+      caption(출처·조건) · highlight(강조할 막대 번호, 1부터. 생략하면 가장 큰 값) · max(눈금 최댓값, 생략하면 가장 큰 값)
+-->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .wrap { position: absolute; inset: 0; padding: calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
+  .kicker { font-size: calc(var(--u) * 2.4); letter-spacing: .1em; }
+  .title { font-size: calc(var(--u) * 6.4); height: calc(var(--u) * 9); flex: none; }
+  .rows { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2.6); min-height: 0; }
+  .r { display: grid; grid-template-columns: 30% 1fr auto; align-items: center; gap: calc(var(--u) * 2); }
+  body.tall .r { grid-template-columns: 1fr auto; grid-template-areas: "l v" "b b"; row-gap: calc(var(--u) * 1); }
+  body.tall .lab { grid-area: l; } body.tall .track { grid-area: b; } body.tall .val { grid-area: v; }
+  .lab { font-weight: 800; font-size: calc(var(--u) * 3.4); line-height: 1.2; height: calc(var(--u) * 8); letter-spacing: -.02em; display: flex; flex-direction: column; justify-content: center; }
+  .lab small { display: block; font-weight: 500; color: var(--dim); font-size: .72em; margin-top: .25em; }
+  .track { height: calc(var(--u) * 5.2); background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 99px; background: var(--accent); opacity: .45; }
+  .r.hi .bar { opacity: 1; }
+  .val { font-family: var(--num); font-size: calc(var(--u) * 5.6); line-height: 1; min-width: calc(var(--u) * 10); text-align: right; color: var(--dim); }
+  .r.hi .val { color: var(--accent); }
+  .caption { color: var(--dim); font-size: calc(var(--u) * 2.2); flex: none; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { data: d, h, u } = CI;
+  const bars = d.bars || [];
+  if (!bars.length) CI.warn('bars 가 비었다');
+  if (bars.some((b) => typeof b.value !== 'number' || b.value < 0)) CI.warn('value 는 0 이상의 숫자여야 한다');
+  const max = d.max || Math.max(...bars.map((b) => b.value || 0), 1e-9);
+  const hiIdx = d.highlight ? d.highlight - 1 : bars.reduce((m, b, i, a) => (b.value > a[m].value ? i : m), 0);
+  const rows = h('div', { class: 'rows' });
+  bars.forEach((b, i) => {
+    const disp = (b.display ?? String(b.value)) + (d.unit && b.display == null ? d.unit : '');
+    rows.append(h('div', { class: 'r' + (i === hiIdx ? ' hi' : '') },
+      h('div', { class: 'lab fit' }, b.label || '', b.note && h('small', { text: b.note })),
+      h('div', { class: 'track' }, h('div', { class: 'bar', style: { width: Math.max(1.5, (b.value / max) * 100) + '%' } })),
+      h('div', { class: 'val', text: disp })));
+  });
+  const title = d.title ? h('div', { class: 'title display fit' }, CI.mark(d.title, d.highlight_text)) : null;
+  CI.stage().append(h('div', { class: 'wrap' }, d.kicker && h('div', { class: 'kicker', text: d.kicker }), title, rows,
+    d.caption && h('div', { class: 'caption', text: d.caption })));
+  if (title) CI.fit(title, { max: u * 6.4, min: u * 3 });
+  document.querySelectorAll('.lab').forEach((el) => CI.fit(el, { max: u * 3.4, min: u * 1.8 }));
+});
+</script>
+</body></html>

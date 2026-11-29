@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage-template
+비교 카드 2~3열(세로 화면은 위아래로 쌓음).
+data: title · kicker · columns(필수, [{title, items: [글…], tag(머리 위 작은 꼬리표)}]) · pick(강조할 열 번호, 1부터) · caption
+-->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .wrap { position: absolute; inset: 0; padding: calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 2.4); }
+  .kicker { font-size: calc(var(--u) * 2.4); letter-spacing: .1em; }
+  .title { font-size: calc(var(--u) * 6.4); height: calc(var(--u) * 9); flex: none; }
+  .body { flex: 1; display: flex; align-items: center; min-height: 0; }
+  .cols { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: calc(var(--u) * 2.6); max-height: 100%; }
+  body.tall .cols { grid-auto-flow: row; }
+  .col { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+  .head { padding: calc(var(--u) * 3) calc(var(--u) * 3.4) calc(var(--u) * 2.6); border-bottom: 1px solid var(--line); }
+  .tag { font-family: var(--mono), var(--sans); font-size: calc(var(--u) * 2.1); color: var(--accent); letter-spacing: .06em; margin-bottom: calc(var(--u) * 1); font-weight: 600; }
+  .ct { font-weight: 800; font-size: calc(var(--u) * 4.6); letter-spacing: -.03em; line-height: 1.1; }
+  ul { list-style: none; margin: 0; padding: calc(var(--u) * 3) calc(var(--u) * 3.4) calc(var(--u) * 3.4); display: flex; flex-direction: column;
+       gap: calc(var(--u) * 2); max-height: calc(var(--u) * 40); overflow: hidden; }
+  body.tall ul { max-height: calc(var(--u) * 30); }
+  li { display: flex; gap: calc(var(--u) * 1.4); font-size: calc(var(--u) * 3.1); line-height: 1.35; }
+  li::before { content: ''; flex: none; width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); border-radius: 50%; background: var(--accent); margin-top: .5em; }
+  .col.pick { border: calc(var(--u) * .4) solid var(--accent); box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgba(37,99,235,.22); }
+  .col.pick .head { background: var(--accent); color: #fff; border-bottom-color: var(--accent); }
+  .col.pick .tag { color: rgba(255,255,255,.86); }
+  .caption { color: var(--dim); font-size: calc(var(--u) * 2.2); flex: none; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { data: d, h, u } = CI;
+  const cols = (d.columns || []).slice(0, 3);
+  if (cols.length < 2) CI.warn('columns 는 2~3개');
+  const box = h('div', { class: 'cols' });
+  cols.forEach((c, i) => box.append(h('div', { class: 'col card' + (d.pick === i + 1 ? ' pick' : '') },
+    h('div', { class: 'head' }, c.tag && h('div', { class: 'tag', text: c.tag }), h('div', { class: 'ct', text: c.title || '' })),
+    h('ul', { class: 'fit' }, (c.items || []).map((t) => h('li', {}, h('span', { text: t })))))));
+  const title = d.title ? h('div', { class: 'title display fit' }, CI.mark(d.title, d.highlight)) : null;
+  CI.stage().append(h('div', { class: 'wrap' }, d.kicker && h('div', { class: 'kicker', text: d.kicker }), title, h('div', { class: 'body' }, box),
+    d.caption && h('div', { class: 'caption', text: d.caption })));
+  if (title) CI.fit(title, { max: u * 6.4, min: u * 3 });
+  document.querySelectorAll('ul').forEach((el) => CI.fit(el, { max: u * 3.1, min: u * 1.7 }));
+});
+</script>
+</body></html>

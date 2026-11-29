@@ -1,0 +1,16 @@
+{
+ "outdir": "out",
+ "size": "16:9",
+ "theme": {"mode": "light", "accent": "#2563eb", "accent2": "#f59e0b"},
+ "shots": [
+  {"id": "art", "prompt": "a glowing neural network made of layered translucent paper, pastel blue and warm amber light",
+   "style": "editorial", "model": "qwen", "seed": 7, "grade": {"tint": "#2563eb", "amount": 0.08, "vignette": 0.15}},
+  {"id": "thumb", "template": "thumbnail",
+   "data": {"kicker": "codeimage 예시", "title": "종이로 접은 신경망", "highlight": "신경망",
+            "subtitle": "그림은 무료 AI, 글자는 코드 — 한글이 깨지지 않는다", "image": "@art"}},
+  {"id": "short", "template": "stat", "size": "9:16",
+   "data": {"kicker": "쇼츠 표지", "value": "0원", "label": "이미지 한 장의 비용", "context": "코드 렌더와 무료 공개 GPU 만 쓴다", "image": "@art"}},
+  {"id": "how", "template": "flow",
+   "data": {"title": "세 단계", "steps": [{"label": "그림", "note": "무료 AI 또는 코드"}, {"label": "글자", "note": "템플릿이 정확히 얹음"}, {"label": "검수", "note": "모아 보기 한 장"}], "active": 2}}
+ ]
+}

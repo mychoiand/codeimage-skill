@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- codeimage-template
+글자 없는 배경 그림(영상 배경·슬라이드 배경·카드 바탕). AI 배경 생성 대신 쓴다. 같은 seed → 같은 그림.
+data: style(mesh | waves | grid | rings | dots | rays | blocks, 기본 mesh) · seed(숫자·글자)
+      quiet(left | right | top | bottom | none — 글자를 올릴 쪽을 차분하게, 기본 left) · intensity(0.3~1, 기본 0.8)
+색은 theme 의 bg·accent·accent2·accent3 를 쓴다(theme.mode dark 면 어두운 바탕).
+-->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { data: d, s, W, H, u } = CI;
+  const r = CI.rand(d.seed ?? 1);
+  const k = Math.max(0.3, Math.min(1, d.intensity ?? 0.8));
+  const bg = CI.css('--bg'), fg = CI.css('--fg');
+  const pal = [CI.css('--accent'), CI.css('--accent2'), CI.css('--accent3')];
+  const pick = () => pal[Math.floor(r() * pal.length)];
+  const svg = CI.svgRoot(W, H);
+  const defs = s('defs');
+  svg.append(defs, s('rect', { width: W, height: H, fill: bg }));
+  const style = d.style || 'mesh';
+  const M = Math.max(W, H);
+
+  if (style === 'mesh') {
+    defs.append(s('filter', { id: 'blur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, s('feGaussianBlur', { stdDeviation: M * 0.07 })));
+    const g = s('g', { filter: 'url(#blur)' });
+    for (let i = 0; i < 6; i++) g.append(s('circle', { cx: r() * W, cy: r() * H, r: M * (0.14 + r() * 0.16), fill: pal[i % 3], opacity: (0.35 + r() * 0.35) * k }));
+    svg.append(g);
+  } else if (style === 'waves') {
+    const n = 5;
+    for (let i = 0; i < n; i++) {
+      const base = H * (0.35 + i * 0.13), amp = H * (0.04 + r() * 0.06), ph = r() * Math.PI * 2, f = 1.2 + r() * 1.6;
+      let p = `M 0 ${H} L 0 ${base}`;
+      for (let x = 0; x <= W; x += W / 60) p += ` L ${x} ${base + Math.sin(x / W * Math.PI * f + ph) * amp}`;
+      p += ` L ${W} ${H} Z`;
+      svg.append(s('path', { d: p, fill: pal[i % 3], opacity: (0.16 + i * 0.07) * k }));
+    }
+  } else if (style === 'grid') {
+    const step = u * 6;
+    const g = s('g', { stroke: CI.alpha(fg, 0.1 * k + 0.05), 'stroke-width': Math.max(1, u * 0.1) });
+    for (let x = 0; x <= W; x += step) g.append(s('line', { x1: x, y1: 0, x2: x, y2: H }));
+    for (let y = 0; y <= H; y += step) g.append(s('line', { x1: 0, y1: y, x2: W, y2: y }));
+    svg.append(g);
+    for (let i = 0; i < 14; i++) {
+      const x = Math.round(r() * W / step) * step, y = Math.round(r() * H / step) * step, c = pick();
+      svg.append(s('rect', { x: x - step / 2 + 1, y: y - step / 2 + 1, width: step - 2, height: step - 2, rx: u * 0.6, fill: c, opacity: (0.22 + r() * 0.45) * k }));
+      svg.append(s('circle', { cx: x, cy: y, r: u * 0.45, fill: c, opacity: k }));
+    }
+  } else if (style === 'rings') {
+    const cx = W * (0.62 + r() * 0.3), cy = H * (0.2 + r() * 0.6);
+    for (let i = 1; i < 16; i++) svg.append(s('circle', { cx, cy, r: i * M * 0.055, fill: 'none', stroke: pal[i % 3],
+      'stroke-width': u * (i % 4 === 0 ? 0.5 : 0.18), opacity: (0.18 + (i % 4 === 0 ? 0.4 : 0.15)) * k }));
+    svg.append(s('circle', { cx, cy, r: M * 0.06, fill: pal[0], opacity: 0.85 * k }));
+  } else if (style === 'dots') {
+    const step = u * 3.2;
+    const ox = W * (0.55 + r() * 0.35), oy = H * (0.2 + r() * 0.6);
+    for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+      const dd = Math.hypot(x - ox, y - oy) / M;
+      const rad = Math.max(0, step * 0.42 * (1 - dd * 1.6));
+      if (rad > 0.3) svg.append(s('circle', { cx: x, cy: y, r: rad, fill: dd < 0.22 ? pal[0] : pal[1], opacity: (0.25 + (1 - dd) * 0.5) * k }));
+    }
+  } else if (style === 'rays') {
+    const cx = W * (r() < 0.5 ? 1.02 : -0.02), cy = H * (r() < 0.5 ? -0.05 : 1.05);
+    for (let i = 0; i < 26; i++) {
+      const a0 = (i / 26) * Math.PI * 2, a1 = a0 + Math.PI / 52;
+      svg.append(s('path', { d: `M ${cx} ${cy} L ${cx + Math.cos(a0) * M * 2} ${cy + Math.sin(a0) * M * 2} L ${cx + Math.cos(a1) * M * 2} ${cy + Math.sin(a1) * M * 2} Z`,
+        fill: pal[i % 3], opacity: 0.1 * k }));
+    }
+  } else if (style === 'blocks') {
+    const cols = 8, rows = Math.round(cols * H / W) || 1, cw = W / cols, ch = H / rows;
+    for (let yy = 0; yy < rows; yy++) for (let xx = 0; xx < cols; xx++) {
+      if (r() < 0.42) continue;
+      const c = pick(), kind = r();
+      const x = xx * cw, y = yy * ch;
+      if (kind < 0.4) svg.append(s('rect', { x: x + cw * 0.08, y: y + ch * 0.08, width: cw * 0.84, height: ch * 0.84, rx: u * 1.5, fill: c, opacity: 0.22 * k }));
+      else if (kind < 0.75) svg.append(s('circle', { cx: x + cw / 2, cy: y + ch / 2, r: Math.min(cw, ch) * 0.4, fill: c, opacity: 0.28 * k }));
+      else svg.append(s('path', { d: `M ${x + cw * 0.1} ${y + ch * 0.9} L ${x + cw * 0.9} ${y + ch * 0.9} L ${x + cw * 0.9} ${y + ch * 0.1} Z`, fill: c, opacity: 0.25 * k }));
+    }
+  } else {
+    CI.warn(`모르는 style '${style}' — mesh | waves | grid | rings | dots | rays | blocks`);
+  }
+
+  // 글자를 올릴 쪽을 차분하게
+  const q = d.quiet ?? 'left';
+  if (q !== 'none') {
+    const dir = { left: [0, 0, 1, 0], right: [1, 0, 0, 0], top: [0, 0, 0, 1], bottom: [0, 1, 0, 0] }[q] || [0, 0, 1, 0];
+    defs.append(s('linearGradient', { id: 'quiet', x1: dir[0], y1: dir[1], x2: dir[2], y2: dir[3] },
+      s('stop', { offset: 0, 'stop-color': bg, 'stop-opacity': 0.92 }), s('stop', { offset: 0.42, 'stop-color': bg, 'stop-opacity': 0.75 }),
+      s('stop', { offset: 0.7, 'stop-color': bg, 'stop-opacity': 0 })));
+    svg.append(s('rect', { width: W, height: H, fill: 'url(#quiet)' }));
+  }
+  CI.stage().append(svg);
+});
+</script>
+</body></html>

@@ -1,0 +1,8 @@
+scripts/node_modules/
+.test-out/
+**/.build/
+**/out/
+*.pyc
+__pycache__/
+.DS_Store
+.selftest.*/
