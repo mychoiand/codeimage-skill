@@ -354,7 +354,8 @@ def cmd_render(a):
     res = run_jobs(jobs)
     bad = [r["id"] for r in res if not r["ok"]] + ai_fail
     warn = [r["id"] for r in res if r["ok"] and (r.get("warn") or r.get("errors") or r.get("overflow"))]
-    print(f"\n완료 {len(res) - len(bad)}/{len(jobs)}" + (f" · 경고 {', '.join(warn)}" if warn else "") +
+    ok_n = sum(1 for r in res if r["ok"])
+    print(f"\n완료 {ok_n}/{len(jobs)}" + (f" · AI 실패 {', '.join(ai_fail)}" if ai_fail else "") + (f" · 경고 {', '.join(warn)}" if warn else "") +
           " — 결과 PNG 를 열어(또는 codeimg.py sheet) 눈으로 확인할 것")
     if bad:
         sys.exit(1)
