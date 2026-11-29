@@ -9,6 +9,7 @@
 - Examples `three_scene.html` (3D) and `fx_scene.html` (mockups + sketch); the benchmark background is now a code-drawn 3D desk (`bench/background.html`).
 - `setup` installs three.js; `preflight` checks three.js and WebGL; the self-test renders 13 scenes.
 - Docs rewritten code-first (SKILL, README, concepts, freehand tips); the provider notes are marked optional.
+- `install.sh` updates copies installed before the history rewrite: when a fast-forward is impossible and there are no local edits, the old commits are kept on a `backup-…` branch and the copy moves to the latest version; local edits stop the installer instead.
 
 ## 2026-11-29 — quality upgrade
 - Local cut-out (`cutout`, ISNet via onnxruntime, no quota) and `enhance` (upscale + sharpen); `setup --cutout`.

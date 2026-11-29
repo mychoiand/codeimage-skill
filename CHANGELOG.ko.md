@@ -9,6 +9,7 @@
 - 예시 `three_scene.html`(3D)·`fx_scene.html`(목업 + 손그림). 비교 기준 세트의 배경은 코드로 그린 3D 책상(`bench/background.html`)으로 바꿨다.
 - `setup` 이 three.js 를 설치하고, `preflight` 가 three.js·WebGL 을 점검하며, 셀프 테스트는 13장을 찍는다.
 - 문서를 코드 우선으로 다시 썼다(SKILL·README·개념·직접 그리기 요령). 공급자 문서는 선택 사항으로 표시.
+- `install.sh` 가 기록을 고치기 전에 설치한 사본도 갱신한다. 빨리 감기가 안 되고 로컬 수정이 없으면 이전 커밋을 `backup-…` 브랜치에 남기고 최신본으로 옮긴다. 로컬 수정이 있으면 건드리지 않고 멈춘다.
 
 ## 2026-11-29 — 품질 고도화
 - 내 컴퓨터 누끼(`cutout`, onnxruntime 의 ISNet, 한도 없음)와 `enhance`(확대 + 선명도), `setup --cutout`.

@@ -14,8 +14,21 @@ NODE=$(command -v node || ls "$HOME/.local/node/bin/node" 2>/dev/null || true)
 [ -d "/Applications/Google Chrome.app" ] || command -v google-chrome >/dev/null || echo "△ Google Chrome not found — install it or set CODEIMG_CHROME_PATH"
 python3 -c "import PIL" 2>/dev/null || { echo "… installing Pillow"; python3 -m pip install --user pillow; }
 
+update() {
+  git -C "$DIR" fetch --quiet origin
+  git -C "$DIR" merge --ff-only --quiet origin/main 2>/dev/null && return 0
+  # cannot fast-forward (e.g. the published history was rewritten) — never touch local edits
+  if [ -n "$(git -C "$DIR" status --porcelain --untracked-files=no)" ]; then
+    echo "✗ $DIR has local edits and cannot be updated automatically — commit or stash them, then run again"; exit 1
+  fi
+  local keep="backup-$(date +%Y%m%d-%H%M%S)"
+  git -C "$DIR" branch "$keep"
+  echo "△ the published history changed — your previous commits are kept on branch '$keep'; moving to the latest version"
+  git -C "$DIR" reset --hard --quiet origin/main
+}
+
 if [ -d "$DIR/.git" ]; then
-  echo "… updating: $DIR"; git -C "$DIR" pull --ff-only
+  echo "… updating: $DIR"; update
 else
   echo "… downloading: $DIR"; git clone "$REPO" "$DIR"
 fi
