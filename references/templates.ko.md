@@ -37,7 +37,7 @@ data: style — SVG: mesh | waves | grid | rings | dots | rays | blocks(기본 m
 ## quote
 
 인용·한 문장 강조 카드.
-data: quote(필수) · highlight(강조할 부분) · by(말한 사람·출처) · role(직함·설명) · image(뒤에 깔 그림 "@샷id"·경로)
+data: quote(필수) · highlight(강조할 부분) · by(말한 사람·출처) · role(직함·설명) · image(뒤에 깔 그림 "@샷id"·경로) · shade(그림 위 어둡게 덮는 정도 0~0.9, 기본 0.62)
 
 ## stat
 

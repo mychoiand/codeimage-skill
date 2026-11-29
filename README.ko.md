@@ -10,6 +10,16 @@
 - **로컬 마무리**: 배경 제거(ISNet), 확대, 모아 보기, 비교 기준 세트.
 - **선택 사항 AI**: 원할 때만 Hugging Face 공개 Space 로 AI 그림(`gen`, 또는 `render --ai`).
 
+## 샘플
+
+여섯 장 모두 이 컴퓨터에서 코드로만 그렸다(이미지 모델 없음). 다시 만들려면 `codeimg.py render examples/samples/spec.json`.
+
+| | |
+| --- | --- |
+| ![오로라 썸네일](docs/samples/1_aurora_thumb.jpg) **썸네일 + 오로라 셰이더** — `thumbnail` · `background: aurora` · 칩 · 스티커 | ![3D GPU 표지](docs/samples/2_gpu_3d.jpg) **진짜 3D** — `CI.three`(등각 카메라, 금속 방열판, 빛나는 팬) + 3D 위치에 고정한 HTML 라벨 |
+| ![목업과 손그림](docs/samples/3_todo_mockup.jpg) **목업 + 손그림** — HTML 로 그린 브라우저·휴대폰 화면, `CI.mockup`, `CI.sketch` 화살표, 종이 질감, 보케 | ![실크 인용](docs/samples/5_silk_quote.jpg) **실크 셰이더 위 인용** — `plate` `silk` → `quote` 의 `shade` |
+| ![리퀴드 썸네일](docs/samples/6_liquid_thumb.jpg) **액체 금속 셰이더** — `thumbnail` · `background: liquid` · 노이즈 질감 | <img src="docs/samples/4_nebula_stat.jpg" width="240" alt="성운 숫자 카드"> **성운 위 9:16 숫자 카드** — `plate` `nebula` → `stat` |
+
 ## 설치
 
 한 줄 설치(내려받기 → 스킬 폴더 연결 → 의존성·글꼴 → 점검):
@@ -55,6 +65,7 @@ python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 
 | `assets/templates/*.html` | 8개 템플릿 |
 | `references/` | 템플릿 항목 · 공급자 비교 · 직접 그리기 요령(영어 · `.ko.md` 한국어) |
 | `bench/` | 고정 비교 시험지 + 참조 그림(`codeimg.py bench`) |
+| `examples/samples/` · `docs/samples/` | 위 샘플 여섯 장: spec·장면 파일과 JPG 미리보기 |
 | `examples/` | `three_scene.html`(3D) · `fx_scene.html`(목업·손그림) · `iso_scene.html`(SVG 등각) · `gallery.json` · `demo.json`(선택 사항 AI 샷 포함) · `bank_queue.json` |
 | `docs/concepts-and-usage.ko.md` | 개념 · 사용법 · 토큰이 드는 곳 · 구조도 |
 

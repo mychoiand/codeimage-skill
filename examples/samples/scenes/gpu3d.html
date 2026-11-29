@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .kick { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 9); font: 800 calc(var(--u) * 2.6)/1 var(--sans); letter-spacing: .12em; color: var(--accent); z-index: 6; }
+  .ttl { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 14); width: 46%; height: calc(var(--u) * 26); font-size: calc(var(--u) * 9.5); z-index: 6; }
+  .sub { position: absolute; left: calc(var(--u) * 7.2); top: calc(var(--u) * 45); width: 30%; font: 600 calc(var(--u) * 2.9)/1.5 var(--sans); color: var(--dim); z-index: 6; }
+  .tag { position: absolute; z-index: 7; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(async () => {
+  const { h, u, W, H, data } = CI;
+  CI.shader('gradient', { seed: 42, quiet: 'left', k: 0.7 });
+  const t = await CI.three(async ({ box, cyl, torus, sphere, group }) => {
+    box(5.6, 0.32, 2.6, { color: '#1f2633', rough: 0.35, metal: 0.3, at: [0, 0, 0], radius: 0.08 });           // card body (PCB)
+    box(5.2, 0.5, 2.3, { color: '#2b3343', rough: 0.3, metal: 0.55, at: [0, 0.32, 0], radius: 0.12 });         // shroud
+    for (let i = 0; i < 14; i++) box(0.06, 0.28, 2.0, { color: '#8a93a6', metal: 0.9, rough: 0.25, at: [-2.4 + i * 0.37, 0.82, 0], radius: 0.02 }); // fins
+    for (const x of [-1.45, 1.45]) {                                                                            // two fans
+      torus(0.92, 0.09, { color: '#3a4458', metal: 0.6, rough: 0.3, at: [x, 1.12, 0], rot: [90, 0, 0] });
+      cyl(0.84, 0.84, 0.05, { color: '#11151d', at: [x, 1.08, 0] });
+      for (let b = 0; b < 7; b++) box(0.72, 0.03, 0.2, { color: '#4b5568', rough: 0.4, at: [x + Math.cos(b * 0.9) * 0.4, 1.1, Math.sin(b * 0.9) * 0.4], rot: [12, -b * 51.4, 0], radius: 0.01 });
+      cyl(0.22, 0.22, 0.08, { color: 'accent', emissive: true, glow: 1.8, at: [x, 1.12, 0] });
+    }
+    box(5.2, 0.06, 0.08, { color: 'accent', emissive: true, glow: 2.4, at: [0, 0.55, 1.18], radius: 0.02 });     // RGB strip
+    box(0.5, 0.1, 2.4, { color: '#d4a63a', metal: 0.9, rough: 0.3, at: [-3.1, 0, 0], radius: 0.02 });           // bracket edge
+    for (let i = 0; i < 3; i++) sphere(0.18 + i * 0.05, { color: i % 2 ? 'accent2' : 'accent', clearcoat: 1, rough: 0.2, at: [2.4 + i * 0.5, 0, 1.9 - i * 0.2] });
+  }, { camera: 'iso', view: 6.4, target: [0.2, 0.6, 0], x: W * 0.17, key: 2.6, env: 1.0 });
+  CI.stage().append(
+    h('div', { class: 'kick', text: data.kicker || 'AI 하드웨어 기초' }),
+    h('div', { class: 'ttl display fit t-shadow' }, CI.mark(data.title || 'GPU 한 장이 하는 일', data.highlight || 'GPU')),
+    h('div', { class: 'sub', text: data.subtitle || '수천 개의 작은 코어가 행렬 곱셈을 한꺼번에 처리한다' }));
+  CI.fit(document.querySelector(".ttl"), { max: u * 9.5, min: u * 5 });
+  if (t) {
+    const [x, y] = t.toScreen(1.45, 1.3, 0);
+    const b = CI.bubble(data.bubble || '냉각 팬', { tail: 'down' });
+    b.classList.add('tag');
+    Object.assign(b.style, { left: x - u * 6 + 'px', top: y - u * 11 + 'px' });
+    CI.stage().append(b);
+  }
+  CI.texture('noise', { opacity: 0.25 });
+});
+</script>
+</body></html>

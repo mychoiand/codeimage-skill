@@ -2,6 +2,11 @@
 
 **English** · [한국어](CHANGELOG.ko.md)
 
+## 2026-11-29 — samples
+- Six sample images drawn in code (aurora thumbnail, 3D GPU cover, mockups + sketch, nebula stat card, silk quote, liquid thumbnail): gallery in the README, previews in `docs/samples/`, reproducible spec and scenes in `examples/samples/`.
+- `render` now renders code shots in dependency order, so a `plate` can be used as another shot's `"@id"` background in the same spec.
+- `quote` gains `shade` (how dark the overlay on the background image is).
+
 ## 2026-11-29 — code first, beyond HTML/SVG
 - Drawing in code is now the default and the whole story; AI pictures are optional. `render` skips a spec's `prompt` shots unless `--ai` is given (an existing file is reused, nothing is called); `@id` references to a missing picture render without it.
 - New `assets/fx.js` (loaded by base.js): WebGL2 shader backgrounds (`CI.shader`: gradient · aurora · silk · nebula · liquid · topo, or your own GLSL), real 3D with three.js installed locally (`CI.three`: rounded boxes, spheres, cylinders, extruded outlines, soft shadows, studio reflections, glossy/metal/emissive materials, `toScreen` labels), SVG-filter textures (`CI.texture`: paper · linen · concrete · noise · clouds · marble), Canvas effects (`CI.bokeh` · `stars` · `rays` · `spot`), CSS-3D device mockups (`CI.mockup`: browser · phone · laptop · card), hand-drawn lines (`CI.sketch`).

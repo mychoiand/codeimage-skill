@@ -1,0 +1,140 @@
+{
+ "outdir": "out",
+ "size": "16:9",
+ "theme": {
+  "mode": "light",
+  "accent": "#2563eb",
+  "accent2": "#f59e0b",
+  "accent3": "#10b981"
+ },
+ "shots": [
+  {
+   "id": "1_aurora_thumb",
+   "template": "thumbnail",
+   "theme": {
+    "mode": "dark",
+    "accent": "#22d3ee",
+    "accent2": "#a78bfa",
+    "accent3": "#34d399"
+   },
+   "data": {
+    "kicker": "밤하늘 과학",
+    "title": "오로라는 왜 초록색일까",
+    "highlight": "초록색",
+    "layout": "bold",
+    "background": "aurora",
+    "subtitle": "산소 원자가 내는 557.7nm 빛",
+    "chips": [
+     "태양풍",
+     "산소",
+     "557.7nm"
+    ],
+    "sticker": "3분 해설",
+    "seed": 3
+   }
+  },
+  {
+   "id": "2_gpu_3d",
+   "html": "scenes/gpu3d.html",
+   "theme": {
+    "accent": "#7c3aed",
+    "accent2": "#f59e0b",
+    "accent3": "#22d3ee"
+   }
+  },
+  {
+   "id": "3_todo_mockup",
+   "html": "scenes/todo_mockup.html",
+   "theme": {
+    "accent": "#2563eb",
+    "accent2": "#f59e0b",
+    "accent3": "#10b981"
+   }
+  },
+  {
+   "id": "neb",
+   "template": "plate",
+   "size": "9:16",
+   "theme": {
+    "mode": "dark",
+    "accent": "#6366f1",
+    "accent2": "#ec4899",
+    "accent3": "#22d3ee"
+   },
+   "data": {
+    "style": "nebula",
+    "seed": 9,
+    "quiet": "none"
+   }
+  },
+  {
+   "id": "4_nebula_stat",
+   "template": "stat",
+   "size": "9:16",
+   "theme": {
+    "mode": "dark",
+    "accent": "#f472b6",
+    "accent2": "#818cf8"
+   },
+   "data": {
+    "kicker": "우주 숫자",
+    "value": "1억 5천만 km",
+    "label": "지구에서 태양까지 평균 거리",
+    "context": "빛으로도 약 8분 20초가 걸린다",
+    "source": "1 천문단위(AU) ≈ 1억 4,960만 km",
+    "image": "@neb"
+   }
+  },
+  {
+   "id": "silk",
+   "template": "plate",
+   "theme": {
+    "accent": "#14524f",
+    "accent2": "#d4a24c",
+    "accent3": "#f4e4c1",
+    "bg": "#0b1f20"
+   },
+   "data": {
+    "style": "silk",
+    "seed": 4,
+    "quiet": "none"
+   }
+  },
+  {
+   "id": "5_silk_quote",
+   "template": "quote",
+   "theme": {
+    "mode": "dark",
+    "accent": "#fbbf24",
+    "font": "serif"
+   },
+   "data": {
+    "quote": "단순함은 궁극의 정교함이다",
+    "highlight": "정교함",
+    "by": "디자인 노트",
+    "role": "GPU 셰이더로 그린 실크 배경 위의 인용 카드",
+    "image": "@silk",
+    "shade": 0.4
+   }
+  },
+  {
+   "id": "6_liquid_thumb",
+   "template": "thumbnail",
+   "theme": {
+    "accent": "#2563eb",
+    "accent2": "#e2e8f0",
+    "accent3": "#93c5fd"
+   },
+   "data": {
+    "kicker": "디자인 노트",
+    "title": "유리와 금속의 질감을 코드로",
+    "highlight": "코드로",
+    "layout": "split",
+    "background": "liquid",
+    "texture": "noise",
+    "number": "GLSL",
+    "seed": 2
+   }
+  }
+ ]
+}

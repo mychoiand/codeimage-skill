@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
 Quote / one-sentence emphasis card.
-data: quote (required) · highlight (part to emphasise) · by (speaker · source) · role (title · description) · image (background picture "@shotId" · path)
+data: quote (required) · highlight (part to emphasise) · by (speaker · source) · role (title · description) · image (background picture "@shotId" · path) · shade (darkening over the image 0–0.9, default 0.62)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -30,7 +30,8 @@ CI.run(async () => {
   if (d.image) {
     document.body.classList.add('img');
     const img = h('img', { class: 'bgimg', src: d.image, alt: '' });
-    st.append(img, h('div', { class: 'shade' }));
+    const k = Math.max(0, Math.min(0.9, d.shade ?? 0.62));
+    st.append(img, h('div', { class: 'shade', style: { background: `linear-gradient(90deg, rgba(10,12,16,${k}) 0%, rgba(10,12,16,${k * 0.55}) 100%)` } }));
     await img.decode().catch(() => CI.warn('image failed to load: ' + d.image));
   }
   const q = h('div', { class: 'q fit' }, h('span', {}, CI.mark(d.quote || 'Quote', d.highlight)));

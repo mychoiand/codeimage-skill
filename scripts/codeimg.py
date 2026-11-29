@@ -214,7 +214,7 @@ def resolve_refs(v, outdir, base=None):
     if isinstance(v, str) and v.startswith("@") and re.fullmatch(r"@[\w.-]+", v):
         p = outdir / f"{v[1:]}.png"
         if not p.exists():
-            print(f"  - {v}: no image yet (AI shot not run) — rendering without it")
+            print(f"  - {v}: no image yet (AI shot skipped without --ai, or the shot failed) — rendering without it")
             return None
         return p.as_uri()
     if isinstance(v, str) and re.search(r"\.(png|jpe?g|webp|svg|gif)$", v, re.I) and not re.match(r"^[a-z]+://", v, re.I):
@@ -396,6 +396,7 @@ def cmd_render(a):
         base_theme.update(spec.get("theme", {}))
         only = set(a.only.split(",")) if a.only else None
         shots = [s for s in spec["shots"] if not only or s["id"] in only]
+        pre_res = []
         # 1) optional AI pictures (prompt) — only with --ai; an existing file is reused without any call
         ai_fail, ai_skip = [], []
         for s in shots:
@@ -410,10 +411,9 @@ def cmd_render(a):
                     continue
                 if not run_ai(s["id"], s, w, h, outdir, a.force):
                     ai_fail.append(s["id"])
-        # 2) code scenes (template · html)
-        for s in shots:
-            if "prompt" in s:
-                continue
+        # 2) code scenes (template · html). A shot whose data uses "@id" of another code shot (e.g. a plate as a
+        #    card background) renders after it, so shots are rendered in dependency stages.
+        def build_job(s):
             w, h = parse_size(s.get("size", spec.get("size")))
             theme = {**base_theme, **s.get("theme", {})}
             if s.get("transparent"):
@@ -427,9 +427,21 @@ def cmd_render(a):
                 if not src.exists():
                     die(f"{s['id']}: {src} not found")
             build = assemble(src, resolve_refs(s.get("data", {}), outdir, sp.parent), theme, w, h, outdir / ".build" / f"{s['id']}.html")
-            jobs.append({"id": s["id"], "html": str(build), "out": str(outdir / f"{s['id']}.png"), "width": w, "height": h,
-                         "scale": s.get("scale", spec.get("scale", a.scale)), "transparent": bool(s.get("transparent")),
-                         "out_dir": str(outdir)})
+            return {"id": s["id"], "html": str(build), "out": str(outdir / f"{s['id']}.png"), "width": w, "height": h,
+                    "scale": s.get("scale", spec.get("scale", a.scale)), "transparent": bool(s.get("transparent")),
+                    "out_dir": str(outdir)}
+        code = [s for s in shots if "prompt" not in s]
+        ids = {s["id"] for s in code}
+        deps = {s["id"]: {i for i in re.findall(r'"@([\w.-]+)"', json.dumps(s.get("data", {}))) if i in ids and i != s["id"]} for s in code}
+        done, stages, left = set(), [], list(code)
+        while left:
+            ready = [s for s in left if deps[s["id"]] <= done] or left   # a cycle falls back to one stage
+            stages.append(ready)
+            done |= {s["id"] for s in ready}
+            left = [s for s in left if s["id"] not in done]
+        for st in stages[:-1]:
+            pre_res += run_jobs([build_job(s) for s in st])
+        jobs = [build_job(s) for s in stages[-1]] if stages else []
     else:
         if a.template:
             src = TEMPLATES / f"{a.template}.html"
@@ -454,17 +466,19 @@ def cmd_render(a):
                      "transparent": a.transparent, "out_dir": str(out.parent)})
     ai_fail = locals().get("ai_fail", [])
     ai_skip = locals().get("ai_skip", [])
-    if not jobs:
+    pre_res = locals().get("pre_res", [])
+    if not jobs and not pre_res:
         if a.target and a.target.endswith(".json"):
             print(f"\nspec has AI shots only — failed: {', '.join(ai_fail) or 'none'}" + (f" · skipped (no --ai): {', '.join(ai_skip)}" if ai_skip else ""))
             sys.exit(1 if ai_fail else 0)
         die("nothing to render")
-    Path(jobs[0]["out_dir"]).mkdir(parents=True, exist_ok=True)
-    res = run_jobs(jobs)
+    if jobs:
+        Path(jobs[0]["out_dir"]).mkdir(parents=True, exist_ok=True)
+    res = pre_res + (run_jobs(jobs) if jobs else [])
     bad = [r["id"] for r in res if not r["ok"]] + ai_fail
     warn = [r["id"] for r in res if r["ok"] and (r.get("warn") or r.get("errors") or r.get("overflow"))]
     ok_n = sum(1 for r in res if r["ok"])
-    print(f"\nDone {ok_n}/{len(jobs)}" + (f" · AI failed: {', '.join(ai_fail)}" if ai_fail else "") + (f" · AI skipped (no --ai): {', '.join(ai_skip)}" if ai_skip else "") + (f" · warnings: {', '.join(warn)}" if warn else "") +
+    print(f"\nDone {ok_n}/{len(res)}" + (f" · AI failed: {', '.join(ai_fail)}" if ai_fail else "") + (f" · AI skipped (no --ai): {', '.join(ai_skip)}" if ai_skip else "") + (f" · warnings: {', '.join(warn)}" if warn else "") +
           " — open the PNGs (or codeimg.py sheet) and check them by eye")
     if bad:
         sys.exit(1)

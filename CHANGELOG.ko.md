@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **한국어**
 
+## 2026-11-29 — 샘플
+- 코드로 그린 샘플 여섯 장(오로라 썸네일, 3D GPU 표지, 목업 + 손그림, 성운 숫자 카드, 실크 인용, 리퀴드 썸네일): README 갤러리, 미리보기 `docs/samples/`, 다시 만들 수 있는 spec·장면 `examples/samples/`.
+- `render` 가 코드 샷을 의존 순서대로 찍는다. 같은 spec 안에서 `plate` 를 다른 샷의 `"@id"` 배경으로 쓸 수 있다.
+- `quote` 에 `shade`(배경 그림 위 덮개 농도) 추가.
+
 ## 2026-11-29 — 코드 우선, HTML/SVG 너머로
 - 기본은 코드로 그리기이고 AI 그림은 선택 사항이 됐다. `render` 는 `--ai` 가 없으면 spec 의 `prompt` 샷을 건너뛴다(이미 있는 파일은 그대로 쓰고 아무것도 부르지 않는다). 없는 그림을 가리키는 `@id` 는 그림 없이 렌더한다.
 - 새 `assets/fx.js`(base.js 가 불러옴): WebGL2 셰이더 배경(`CI.shader`: gradient · aurora · silk · nebula · liquid · topo, 또는 직접 쓴 GLSL), 로컬 설치한 three.js 로 진짜 3D(`CI.three`: 둥근 상자·구·원기둥·외곽선 돌출, 부드러운 그림자, 스튜디오 반사, 광택·금속·발광 재질, `toScreen` 라벨), SVG 필터 질감(`CI.texture`: 종이·린넨·콘크리트·노이즈·구름·대리석), Canvas 효과(`CI.bokeh` · `stars` · `rays` · `spot`), CSS 3D 기기 목업(`CI.mockup`: 브라우저·휴대폰·노트북·카드), 손그림 선(`CI.sketch`).

@@ -10,6 +10,16 @@ A Claude Code / Codex skill that **draws images in code**. Claude writes the sce
 - **Local finishing** — background removal (ISNet), upscale, contact sheets and a benchmark set.
 - **Optional AI** — only when you ask for one: an AI picture from a public Hugging Face Space (`gen`, or `render --ai`).
 
+## Samples
+
+All six are drawn in code on this computer — no image model. Reproduce them with `codeimg.py render examples/samples/spec.json`.
+
+| | |
+| --- | --- |
+| ![Aurora thumbnail](docs/samples/1_aurora_thumb.jpg) **Thumbnail + aurora shader** — `thumbnail` · `background: aurora` · chips · sticker | ![3D GPU cover](docs/samples/2_gpu_3d.jpg) **Real 3D** — `CI.three` (isometric camera, metal fins, glowing fans) + an HTML label pinned to a 3D point |
+| ![Mockup and sketch](docs/samples/3_todo_mockup.jpg) **Mockups + sketch** — browser and phone screens built in HTML, `CI.mockup`, `CI.sketch` arrows, paper texture, bokeh | ![Silk quote](docs/samples/5_silk_quote.jpg) **Quote on a silk shader** — `plate` `silk` → `quote` with `shade` |
+| ![Liquid thumbnail](docs/samples/6_liquid_thumb.jpg) **Liquid-metal shader** — `thumbnail` · `background: liquid` · noise texture | <img src="docs/samples/4_nebula_stat.jpg" width="240" alt="Nebula stat card"> **9:16 stat card on a nebula** — `plate` `nebula` → `stat` |
+
 ## Install
 
 One line (download → link into the skill folders → dependencies and fonts → check):
@@ -59,6 +69,7 @@ Or just ask Claude: *"make a thumbnail titled …"*, *"turn these four steps int
 | `docs/concepts-and-usage.md` | Concepts · usage · where tokens are spent · architecture (Korean: `.ko.md`) |
 | `install.sh` | One-line installer |
 | `bench/` | Fixed benchmark set + reference images (`codeimg.py bench`) |
+| `examples/samples/` · `docs/samples/` | The six sample images above: spec + scenes, and JPG previews |
 | `examples/` | `three_scene.html` (3D) · `fx_scene.html` (mockups, sketch) · `iso_scene.html` (SVG isometric) · `gallery.json` · `demo.json` (with an optional AI shot) · `bank_queue.json` |
 
 ## Check

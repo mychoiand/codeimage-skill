@@ -31,7 +31,7 @@ Colours come from the theme's bg · accent · accent2 · accent3 (theme.mode dar
 
 ## quote
 Quote / one-sentence emphasis card.
-data: quote (required) · highlight (part to emphasise) · by (speaker · source) · role (title · description) · image (background picture "@shotId" · path)
+data: quote (required) · highlight (part to emphasise) · by (speaker · source) · role (title · description) · image (background picture "@shotId" · path) · shade (darkening over the image 0–0.9, default 0.62)
 
 ## stat
 One big number (key figure card, shorts cover).

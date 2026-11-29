@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .ttl { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 8); width: 52%; height: calc(var(--u) * 22); font-size: calc(var(--u) * 8.2); z-index: 6; }
+  .app { width: 100%; height: 100%; box-sizing: border-box; padding: 16% 9% 8%; background: var(--card); font-family: var(--sans); display: flex; flex-direction: column; gap: 5%; }
+  .app h4 { margin: 0; font-size: 2.1em; font-weight: 900; color: var(--fg); }
+  .it { display: flex; align-items: center; gap: .7em; font-size: 1.15em; font-weight: 700; color: var(--fg); background: color-mix(in srgb, var(--accent) 6%, var(--card)); border-radius: .8em; padding: .75em .9em; }
+  .ck { width: 1.2em; height: 1.2em; border-radius: .4em; border: .16em solid var(--accent); flex: none; display: grid; place-items: center; color: #fff; font-size: .8em; }
+  .it.done .ck { background: var(--accent); } .it.done span { color: var(--dim); text-decoration: line-through; }
+  .web { width: 100%; height: 100%; box-sizing: border-box; padding: 5%; background: var(--card); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4%; font-family: var(--sans); }
+  .col { background: color-mix(in srgb, var(--accent) 7%, var(--card)); border-radius: 10px; padding: 7%; display: flex; flex-direction: column; gap: 6%; }
+  .col b { font-size: 1.05em; color: var(--fg); } .card { height: 16%; border-radius: 8px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card.a { background: var(--accent); } .card.b { background: var(--accent2); }
+  .note { position: absolute; z-index: 9; font: 800 calc(var(--u) * 2.6)/1.3 var(--sans); color: var(--fg); }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { h, u, W, H, data } = CI;
+  CI.shader('gradient', { seed: 8, quiet: 'left', k: 0.55 });
+  CI.bokeh({ n: 18, area: 'right', opacity: 0.3, seed: 5 });
+  const col = (t, n) => h('div', { class: 'col' }, h('b', { text: t }), ...Array.from({ length: n }, (_, i) => h('div', { class: 'card' + (i === 0 ? ' a' : i === 2 ? ' b' : '') })));
+  const web = h('div', { class: 'web', style: { fontSize: u * 1.7 + 'px' } }, col('할 일', 4), col('진행 중', 3), col('완료', 2));
+  CI.mockup('browser', web, { x: W * 0.43, y: H * 0.17, w: W * 0.5, tilt: [-14, 5], title: 'todo.example' });
+  const items = [['장보기 목록 정리', true], ['보고서 초안', true], ['운동 30분', false], ['책 20쪽 읽기', false]];
+  const app = h('div', { class: 'app', style: { fontSize: u * 1.45 + 'px' } }, h('h4', { text: '오늘' }),
+    ...items.map(([t, d]) => h('div', { class: 'it' + (d ? ' done' : '') }, h('div', { class: 'ck', text: d ? '✓' : '' }), h('span', { text: t }))));
+  CI.mockup('phone', app, { x: W * 0.8, y: H * 0.3, w: W * 0.15, tilt: [-8, 3], rz: 4, z: 7 });
+  const tt = h('div', { class: 'ttl display fit t-marker' }, CI.mark(data.title || '할 일 관리, 세 칸이면 충분', data.highlight || '세 칸'));
+  CI.stage().append(tt);
+  CI.fit(tt, { max: u * 8.2, min: u * 4 });
+  const svg = CI.svgRoot(W, H, { style: 'position:absolute;inset:0;z-index:8' });
+  CI.stage().append(svg);
+  const sk = CI.sketch(svg, { seed: 7, stroke: 'var(--accent)', width: u * 0.42 });
+  const notes = [['① 할 일을 적고', 0.52], ['② 진행 중으로 옮기고', 0.64], ['③ 끝나면 완료로', 0.76]];
+  notes.forEach(([t, y], i) => {
+    const n = h('div', { class: 'note', text: t });
+    Object.assign(n.style, { left: W * 0.075 + 'px', top: H * y + 'px' });
+    CI.stage().append(n);
+  });
+  sk.underline(document.querySelectorAll('.note')[2], { width: u * 0.5 });
+  sk.arrow(W * 0.3, H * 0.535, W * 0.47, H * 0.42, { stroke: 'var(--fg)' });
+  sk.ellipse(W * 0.865, H * 0.47, W * 0.075, H * 0.12, { stroke: 'var(--accent2)' });
+  CI.texture('paper', { opacity: 0.35 });
+});
+</script>
+</body></html>
