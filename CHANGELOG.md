@@ -2,6 +2,13 @@
 
 **English** · [한국어](CHANGELOG.ko.md)
 
+## 2026-11-29 — any agent, any OS
+- Works beyond Claude Code: the installer also links Antigravity / Gemini (`~/.gemini/config/skills/codeimage`) next to Claude Code and Codex; `AGENTS.md` and `GEMINI.md` point other agents to `SKILL.md`; `SKILL.md` uses a tool-neutral path (`~/codeimage-skill/scripts`).
+- Windows: `install.ps1` (junctions, update with backup branch, real-Python check, stops without closing the window); Chrome, Node and `npm.cmd` found at Windows locations; downloads use Python instead of curl; files and console output are UTF-8; contact sheets fall back to Malgun Gothic; Chrome may fall back to software WebGL.
+- `codeimg.py selftest` replaces the bash-only self-test logic (`selftest.sh` is now a wrapper).
+- Font downloads keep one TTF per weight (Google Fonts answers a plain agent string that way).
+- Handover guides: `docs/handover-agents.md` (Gemini / ChatGPT on the same OS) and `docs/handover-windows.md`, each with a Korean pair.
+
 ## 2026-11-29 — samples
 - Six sample images drawn in code (aurora thumbnail, 3D GPU cover, mockups + sketch, nebula stat card, silk quote, liquid thumbnail): gallery in the README, previews in `docs/samples/`, reproducible spec and scenes in `examples/samples/`.
 - `render` now renders code shots in dependency order, so a `plate` can be used as another shot's `"@id"` background in the same spec.

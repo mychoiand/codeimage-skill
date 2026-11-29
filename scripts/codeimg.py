@@ -63,9 +63,14 @@ def die(msg, code=1):
 
 
 # ── runtime ──────────────────────────────────────────────
+WIN = os.name == "nt"
+
+
 def node_bin():
+    pf = [os.environ.get(k) for k in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+    win = [str(Path(d) / sub / "node.exe") for d in pf if d for sub in ("nodejs", r"Programs\nodejs")] if WIN else []
     for c in (os.environ.get("CODEIMG_NODE"), shutil.which("node"), str(Path.home() / ".local/node/bin/node"),
-              "/opt/homebrew/bin/node", "/usr/local/bin/node"):
+              "/opt/homebrew/bin/node", "/usr/local/bin/node", *win):
         if c and Path(c).exists():
             return c
     return None
@@ -73,9 +78,46 @@ def node_bin():
 
 def npm_bin():
     n = node_bin()
-    if n and (Path(n).parent / "npm").exists():
-        return str(Path(n).parent / "npm")
+    for name in (("npm.cmd", "npm") if WIN else ("npm",)):   # Windows needs npm.cmd (the plain "npm" file is a shell script)
+        if n and (Path(n).parent / name).exists():
+            return str(Path(n).parent / name)
     return shutil.which("npm")
+
+
+def chrome_path():
+    """System Chrome (or Chromium) location, or None. CODEIMG_CHROME_PATH wins."""
+    env = os.environ.get("CODEIMG_CHROME_PATH")
+    if env:
+        return env if Path(env).exists() else None
+    cands = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"]
+    for k in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        if os.environ.get(k):
+            cands.append(str(Path(os.environ[k]) / "Google" / "Chrome" / "Application" / "chrome.exe"))
+    for c in cands:
+        if Path(c).exists():
+            return c
+    for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"):
+        if shutil.which(n):
+            return shutil.which(n)
+    return None
+
+
+def download(url, dest, timeout=90):
+    """Download with Python only (no curl needed — works the same on macOS, Linux and Windows)."""
+    import urllib.request
+    dest = Path(dest)
+    tmp = dest.with_name(dest.name + ".part")
+    try:
+        # a plain agent string makes Google Fonts answer with one TTF per weight (a modern browser string gets
+        # hundreds of woff2 slices split by unicode-range, which this simple @font-face writer does not keep)
+        req = urllib.request.Request(url, headers={"User-Agent": "codeimage/1.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r, open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+        tmp.replace(dest)
+        return dest.stat().st_size > 0
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        return False
 
 
 # ── fonts: shared cache with the studio skill, downloaded if missing (all SIL OFL) ──
@@ -83,9 +125,7 @@ def cached(url, suffix):
     FONT_CACHE.mkdir(parents=True, exist_ok=True)
     key = FONT_CACHE / (hashlib.sha1(url.encode()).hexdigest()[:20] + suffix)
     if not (key.exists() and key.stat().st_size):
-        r = subprocess.run(["curl", "-sfL", "--max-time", "90", "-A", "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/120 Safari/537.36",
-                            "-o", str(key), url], capture_output=True)
-        if r.returncode != 0 or not key.exists() or not key.stat().st_size:
+        if not download(url, key) or not key.exists() or not key.stat().st_size:
             key.unlink(missing_ok=True)
             return None
     return key
@@ -93,7 +133,9 @@ def cached(url, suffix):
 
 def ensure_fonts(quiet=False):
     faces, notes = [], []
-    local = [p for d in (Path.home() / "Library/Fonts", Path("/Library/Fonts")) if d.exists() for p in d.glob("PretendardVariable.*")]
+    font_dirs = [Path.home() / "Library/Fonts", Path("/Library/Fonts"), Path.home() / ".local/share/fonts", Path("/usr/share/fonts"),
+                 Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts", Path(os.environ.get("LOCALAPPDATA", "~")) / "Microsoft/Windows/Fonts"]
+    local = [p for d in font_dirs if d.exists() for p in d.glob("PretendardVariable.*")]
     pv = local[0] if local else cached(PRETENDARD_URL, ".woff2")
     if pv:
         faces.append(("Pretendard", "45 920", pv, "woff2" if pv.suffix == ".woff2" else "truetype"))
@@ -101,7 +143,7 @@ def ensure_fonts(quiet=False):
         notes.append("could not get Pretendard — falling back to the system sans-serif")
     css = cached(GOOGLE_CSS, ".css")
     if css:
-        for block in re.findall(r"@font-face\s*{(.*?)}", css.read_text(errors="ignore"), re.S):
+        for block in re.findall(r"@font-face\s*{(.*?)}", css.read_text(encoding="utf-8", errors="ignore"), re.S):
             fam = re.search(r"font-family:\s*'([^']+)'", block)
             wt = re.search(r"font-weight:\s*(\d+)", block)
             url = re.search(r"url\((https://[^)]+)\)", block)
@@ -119,7 +161,7 @@ def ensure_fonts(quiet=False):
     for fam, wt, path, fmt in faces:
         lines.append(f'@font-face {{ font-family: "{fam}"; src: url("{path.as_uri()}") format("{fmt}"); '
                      f'font-weight: {wt}; font-display: block; }}')
-    FONTS_CSS.write_text("\n".join(lines) + "\n")
+    FONTS_CSS.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if not quiet:
         fams = sorted({f[0] for f in faces})
         print(f"✓ {len(faces)} font faces ({', '.join(fams)}) → {FONTS_CSS}")
@@ -177,7 +219,10 @@ def run_jobs(jobs):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, dir=jobs[0]["out_dir"]) as f:
         json.dump([{k: v for k, v in j.items() if k != "out_dir"} for j in jobs], f, ensure_ascii=False)
         jf = f.name
-    p = subprocess.Popen([node, str(SCRIPTS / "render.mjs"), jf], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    env = dict(os.environ)
+    if not env.get("CODEIMG_CHROME_PATH") and chrome_path():
+        env["CODEIMG_CHROME_PATH"] = chrome_path()   # the exact browser found by preflight (Chrome or Chromium, any OS)
+    p = subprocess.Popen([node, str(SCRIPTS / "render.mjs"), jf], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=env)
     results = []
     for line in p.stdout:
         try:
@@ -237,7 +282,7 @@ BANK = Path(os.environ.get("CODEIMG_BANK", Path.home() / ".cache" / "codeimage" 
 
 def bank_index():
     f = BANK / "index.json"
-    return json.loads(f.read_text()) if f.exists() else []
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
 def bank_add(src, tags, meta=None):
@@ -254,7 +299,7 @@ def bank_add(src, tags, meta=None):
         shutil.copy2(cut, cdst)
         item["cut"] = str(cdst)
     idx.append(item)
-    (BANK / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1))
+    (BANK / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"  ⇢ bank {bid} [{', '.join(item['tags'])}]")
     return item
 
@@ -558,7 +603,10 @@ def cmd_sheet(a):
     sheet = Image.new("RGB", (cols * (cw + pad) + pad, H), (30, 32, 36))
     d = ImageDraw.Draw(sheet)
     font = None
-    for fp in (Path.home() / "Library/Fonts/PretendardVariable.ttf", Path("/System/Library/Fonts/AppleSDGothicNeo.ttc")):
+    for fp in (Path.home() / "Library/Fonts/PretendardVariable.ttf", Path("/System/Library/Fonts/AppleSDGothicNeo.ttc"),
+               Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts/malgun.ttf",
+               Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"), Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),
+               *sorted(FONT_CACHE.glob("*.ttf"))):
         if fp.exists():
             try:
                 font = ImageFont.truetype(str(fp), 18)
@@ -641,6 +689,52 @@ def cmd_setup(a):
     print("✓ Ready — verify with: codeimg.py preflight")
 
 
+SELFTEST_SHOTS = [
+    {"id": "thumb", "template": "thumbnail", "data": {"kicker": "점검", "title": "코드로 그린 썸네일", "highlight": "코드", "subtitle": "글자는 상자에 맞춰 줄어든다", "number": "42"}},
+    {"id": "thumb_t", "template": "thumbnail", "size": "9:16", "theme": {"mode": "dark"}, "data": {"title": "세로 썸네일", "number": "9:16"}},
+    {"id": "plate", "template": "plate", "data": {"style": "waves", "seed": 1}},
+    {"id": "flow", "template": "flow", "data": {"title": "흐름", "steps": [{"label": "하나", "note": "첫 단계"}, {"label": "둘", "note": "둘째"}, {"label": "셋", "note": "셋째"}], "active": 2}},
+    {"id": "bars", "template": "bars", "size": "1:1", "data": {"title": "막대", "bars": [{"label": "A", "value": 3}, {"label": "B", "value": 5}]}},
+    {"id": "compare", "template": "compare", "data": {"title": "비교", "columns": [{"title": "왼쪽", "items": ["가", "나"]}, {"title": "오른쪽", "items": ["다", "라"]}], "pick": 2}},
+    {"id": "stat", "template": "stat", "size": "4:5", "data": {"value": "95%", "label": "큰 숫자"}},
+    {"id": "quote", "template": "quote", "data": {"quote": "한 문장 강조", "by": "점검"}},
+    {"id": "list", "template": "list", "data": {"title": "목록", "items": ["하나", "둘", "셋"]}},
+    {"id": "shader", "template": "plate", "data": {"style": "gradient", "seed": 2, "texture": "paper"}},
+    {"id": "aurora", "template": "plate", "theme": {"mode": "dark"}, "data": {"style": "aurora", "seed": 3}},
+    {"id": "three", "html": "EXAMPLES/three_scene.html"},
+    {"id": "fx", "html": "EXAMPLES/fx_scene.html"},
+]
+
+
+def cmd_selftest(a):
+    """Cross-platform self-test (same on macOS, Linux and Windows): 13 renders, no external calls."""
+    r = subprocess.run([sys.executable, str(Path(__file__)), "preflight"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        print(r.stdout + r.stderr)
+        die("preflight failed — run codeimg.py preflight")
+    with tempfile.TemporaryDirectory(prefix=".selftest.", dir=SKILL) as td:
+        shots = json.loads(json.dumps(SELFTEST_SHOTS).replace("EXAMPLES", (SKILL / "examples").as_posix()))
+        spec = Path(td) / "spec.json"
+        spec.write_text(json.dumps({"outdir": "out", "scale": 1, "shots": shots}, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(Path(__file__)), "render", str(spec)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        out = r.stdout + r.stderr
+        print("\n".join(out.strip().splitlines()[-2:]))
+        n = len(list((Path(td) / "out").glob("*.png")))
+        bad = [l for l in out.splitlines() if l.startswith("✗") or "△ " in l]
+        if n != len(shots) or bad:
+            print(f"✗ PNG {n}/{len(shots)} · warnings/failures {len(bad)}")
+            print("\n".join(bad))
+            sys.exit(1)
+        print(f"✓ {n} renders (9 templates · 2 shader plates · 3D · mockup/sketch) · 0 warnings")
+        if a.ai:
+            r = subprocess.run([sys.executable, str(Path(__file__)), "gen", "a small potted plant on a wooden desk, soft morning light",
+                                "--provider", "horde", "--model", "real", "--size", "1:1", "--out", str(Path(td) / "ai.png")])
+            print("✓ one AI Horde image" if r.returncode == 0 else "✗ AI Horde failed")
+            if r.returncode:
+                sys.exit(1)
+    print("✓ selftest done")
+
+
 def cmd_preflight(a):
     ok = True
 
@@ -653,8 +747,8 @@ def cmd_preflight(a):
     row("Node 18+", n and ver and int(ver.lstrip("v").split(".")[0]) >= 18, f"{n or 'missing'} {ver}")
     row("playwright-core", (SCRIPTS / "node_modules" / "playwright-core").exists(), "if missing: codeimg.py setup")
     row("three.js (3D)", (SCRIPTS / "node_modules" / "three" / "build").exists(), "if missing: codeimg.py setup")
-    chrome = Path("/Applications/Google Chrome.app").exists() or os.environ.get("CODEIMG_CHROME_PATH") or shutil.which("google-chrome")
-    row("Chrome", chrome, os.environ.get("CODEIMG_CHROME_PATH", "system Google Chrome"))
+    chrome = chrome_path()
+    row("Chrome", chrome, chrome or "install Google Chrome, or set CODEIMG_CHROME_PATH")
     faces = ensure_fonts(quiet=True)
     fams = sorted({f[0] for f in faces})
     row("Fonts", "Pretendard" in fams, ", ".join(fams) or "missing")
@@ -679,9 +773,17 @@ def cmd_preflight(a):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):   # ✓ △ ✗ and Korean on any console (Windows defaults to a legacy code page)
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("preflight").set_defaults(fn=cmd_preflight)
+    p = sub.add_parser("selftest", help="render 13 scenes (templates, shader plates, 3D, mockup/sketch) and check for warnings")
+    p.add_argument("--ai", action="store_true", help="also try one optional AI Horde image (slow)")
+    p.set_defaults(fn=cmd_selftest)
     p = sub.add_parser("setup")
     p.add_argument("--cutout", action="store_true", help="also install onnxruntime + the local background-removal model (~170 MB)")
     p.set_defaults(fn=cmd_setup)

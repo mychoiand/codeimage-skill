@@ -2,7 +2,9 @@
 
 [English](README.md) · **한국어**
 
-**코드로 이미지를 그리는** Claude Code / Codex 스킬. Claude 가 장면을 코드로 쓰고, 내 컴퓨터의 헤드리스 Chrome(playwright-core)이 PNG 로 찍는다. 외부 서비스·계정·이미지 모델이 필요 없고, 한글은 언제나 정확하다.
+**코드로 이미지를 그리는** 스킬. 에이전트가 장면을 코드로 쓰고, 내 컴퓨터의 헤드리스 Chrome(playwright-core)이 PNG 로 찍는다. 외부 서비스·계정·이미지 모델이 필요 없고, 한글은 언제나 정확하다.
+
+처음에는 Claude Code 용으로 만들었지만, 셸 명령을 실행할 수 있는 에이전트라면 **Claude Code·Codex(ChatGPT)·Antigravity(Gemini)**·Gemini CLI·Cursor 어디서나, **macOS·Linux·Windows** 에서 동작한다. 다른 도구나 OS 로 옮길 때: [에이전트 인수인계](docs/handover-agents.ko.md) · [Windows 인수인계](docs/handover-windows.ko.md).
 
 - **템플릿**: 썸네일·흐름도·막대 그래프·비교·숫자 카드·인용·목록·배경 8개. 배치·제목 효과·칩·스티커 포함.
 - **HTML·CSS·SVG 너머**: 같은 브라우저로 GPU 셰이더 배경(WebGL: 그러데이션·오로라·실크·성운·리퀴드·등고선), 부드러운 그림자와 반사가 있는 **진짜 3D**(three.js, 로컬 설치), Canvas 빛 효과(보케·별·빛줄기), SVG 필터 질감(종이·린넨·콘크리트·대리석·구름), CSS 3D 기기 목업(브라우저·휴대폰·노트북), 손그림 선까지 그린다.
@@ -28,6 +30,12 @@
 curl -fsSL https://raw.githubusercontent.com/mychoiand/codeimage-skill/main/install.sh | bash
 ```
 
+Windows(PowerShell) — 자세한 것은 [Windows 가이드](docs/handover-windows.ko.md):
+
+```powershell
+irm https://raw.githubusercontent.com/mychoiand/codeimage-skill/main/install.ps1 | iex
+```
+
 직접 설치:
 
 ```bash
@@ -38,7 +46,7 @@ python3 ~/.claude/skills/codeimage/scripts/codeimg.py setup      # playwright-co
 python3 ~/.claude/skills/codeimage/scripts/codeimg.py preflight
 ```
 
-필요한 것: Python 3.9+ · Pillow · Node 18+ · Google Chrome(WebGL 켜짐, 기본값). 글꼴(Pretendard·Noto Serif KR·Black Han Sans·Anton·JetBrains Mono, 모두 SIL OFL)은 studio 스킬과 같은 캐시(`~/.cache/studio/fonts`)를 쓰고, 없으면 내려받는다.
+필요한 것: macOS·Linux·Windows · Python 3.9+ · Pillow · Node 18+ · Google Chrome(WebGL 켜짐, 기본값). 글꼴(Pretendard·Noto Serif KR·Black Han Sans·Anton·JetBrains Mono, 모두 SIL OFL)은 studio 스킬과 같은 캐시(`~/.cache/studio/fonts`)를 쓰고, 없으면 내려받는다.
 
 ## 빠른 예
 
@@ -65,6 +73,9 @@ python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 
 | `assets/templates/*.html` | 8개 템플릿 |
 | `references/` | 템플릿 항목 · 공급자 비교 · 직접 그리기 요령(영어 · `.ko.md` 한국어) |
 | `bench/` | 고정 비교 시험지 + 참조 그림(`codeimg.py bench`) |
+| `install.sh` · `install.ps1` | 한 줄 설치(macOS·Linux / Windows) |
+| `AGENTS.md` · `GEMINI.md` | Codex·Antigravity·Gemini CLI·Cursor 등 다른 에이전트용 안내 |
+| `docs/handover-agents.ko.md` · `docs/handover-windows.ko.md` | Gemini·ChatGPT(Codex)로 옮기기 · Windows 로 옮기기 |
 | `examples/samples/` · `docs/samples/` | 위 샘플 여섯 장: spec·장면 파일과 JPG 미리보기 |
 | `examples/` | `three_scene.html`(3D) · `fx_scene.html`(목업·손그림) · `iso_scene.html`(SVG 등각) · `gallery.json` · `demo.json`(선택 사항 AI 샷 포함) · `bank_queue.json` |
 | `docs/concepts-and-usage.ko.md` | 개념 · 사용법 · 토큰이 드는 곳 · 구조도 |
@@ -72,8 +83,8 @@ python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 
 ## 점검
 
 ```bash
-scripts/selftest.sh          # 13장(약 45초): 템플릿·셰이더 배경·3D·목업/손그림, 외부 호출 없음
-scripts/selftest.sh --ai     # + 선택 사항 AI Horde 한 장(수 분)
+python3 scripts/codeimg.py selftest        # 13장(약 45초): 템플릿·셰이더 배경·3D·목업/손그림, 외부 호출 없음(모든 OS)
+python3 scripts/codeimg.py selftest --ai   # + 선택 사항 AI Horde 한 장(수 분)
 ```
 
 ## 라이선스·주의

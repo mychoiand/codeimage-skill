@@ -1,6 +1,6 @@
 ---
 name: codeimage
-description: Draw images in code. Claude writes the scene in HTML · CSS · SVG plus the browser's own graphics — GPU shaders (WebGL), real 3D (three.js, local), Canvas effects, SVG-filter textures and lighting, CSS-3D device mockups, hand-drawn lines — and the local headless Chrome captures it as PNG. No external service, account or image model; Korean text is exact. Templates: thumbnail, cover, flow diagram, bar chart, comparison, stat card, quote, list, background. Optional, only when the user asks for an AI picture: public Hugging Face Spaces. Use for requests like '이미지 만들어줘', '썸네일', '표지 이미지', '배너', '카드 뉴스', '도식 그림', '흐름도 이미지', '그래프 이미지', '배경 이미지', '3D 그림', '코드로 그림', 'SVG 로 그려줘', "make a thumbnail", "draw a diagram image".
+description: Draw images in code. The agent writes the scene in HTML · CSS · SVG plus the browser's own graphics — GPU shaders (WebGL), real 3D (three.js, local), Canvas effects, SVG-filter textures and lighting, CSS-3D device mockups, hand-drawn lines — and the local headless Chrome captures it as PNG. No external service, account or image model; Korean text is exact. Templates: thumbnail, cover, flow diagram, bar chart, comparison, stat card, quote, list, background. Optional, only when the user asks for an AI picture: public Hugging Face Spaces. Use for requests like '이미지 만들어줘', '썸네일', '표지 이미지', '배너', '카드 뉴스', '도식 그림', '흐름도 이미지', '그래프 이미지', '배경 이미지', '3D 그림', '코드로 그림', 'SVG 로 그려줘', "make a thumbnail", "draw a diagram image".
 ---
 
 # codeimage — images drawn in code
@@ -8,11 +8,12 @@ description: Draw images in code. Claude writes the scene in HTML · CSS · SVG 
 Korean version: `SKILL.ko.md`. Answer the user in their language.
 
 ```
-K=~/.claude/skills/codeimage/scripts
+K=~/codeimage-skill/scripts              # the scripts/ folder next to this SKILL.md (same for every agent)
 python3 $K/codeimg.py preflight          # first time: Node · Chrome · three.js · fonts · a real render · WebGL (if missing: codeimg.py setup)
 ```
+Windows (PowerShell): `$K="$HOME\codeimage-skill\scripts"` and `python` (or `py`) instead of `python3`; paths in spec.json may use `/`.
 
-Everything below runs on this computer: Claude writes code, the local Chrome draws it. **Do not call AI image services unless the user asks for an AI picture** (section 5).
+Everything below runs on this computer: the agent writes code, the local Chrome draws it. Works the same in Claude Code, Codex, Antigravity / Gemini and any agent that can run shell commands, on macOS, Linux and Windows. **Do not call AI image services unless the user asks for an AI picture** (section 5).
 
 ## Choose a route
 

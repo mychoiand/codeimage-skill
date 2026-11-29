@@ -3,11 +3,12 @@
 [English](SKILL.md) · **한국어** — Claude 가 실제로 읽는 것은 영어 `SKILL.md` 이고, 이 파일은 같은 내용의 한국어 번역이다.
 
 ```
-K=~/.claude/skills/codeimage/scripts
+K=~/codeimage-skill/scripts              # 이 SKILL.md 옆의 scripts/ 폴더(어느 에이전트든 같다)
 python3 $K/codeimg.py preflight          # 처음 한 번: Node·Chrome·three.js·글꼴·실제 렌더·WebGL 점검 (없으면 codeimg.py setup)
 ```
+Windows(PowerShell): `$K="$HOME\codeimage-skill\scripts"`, `python3` 대신 `python`(또는 `py`). spec.json 경로는 `/` 를 써도 된다.
 
-아래는 모두 이 컴퓨터 안에서 돈다. Claude 가 코드를 쓰고, 내 Chrome 이 그 코드를 그림으로 찍는다. **사용자가 AI 그림을 원한다고 하지 않으면 AI 이미지 서비스를 부르지 않는다**(5절).
+아래는 모두 이 컴퓨터 안에서 돈다. 에이전트가 코드를 쓰고, 내 Chrome 이 그 코드를 그림으로 찍는다. Claude Code·Codex·Antigravity(Gemini) 등 셸 명령을 실행할 수 있는 에이전트라면 macOS·Linux·Windows 어디서나 똑같이 동작한다. **사용자가 AI 그림을 원한다고 하지 않으면 AI 이미지 서비스를 부르지 않는다**(5절).
 
 ## 길 고르기
 

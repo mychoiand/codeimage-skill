@@ -12,7 +12,7 @@ const exe = process.env.CODEIMG_CHROME_PATH;
 const tries = exe ? [{ executablePath: exe }] : [{ channel: 'chrome' }, { channel: 'chromium' }, {}];
 let browser, last;
 for (const t of tries) {
-  try { browser = await chromium.launch({ headless: true, args: ['--force-color-profile=srgb', '--hide-scrollbars', '--allow-file-access-from-files'], ...t }); break; }
+  try { browser = await chromium.launch({ headless: true, args: ['--force-color-profile=srgb', '--hide-scrollbars', '--allow-file-access-from-files', '--enable-unsafe-swiftshader'], ...t }); break; }
   catch (e) { last = e; }
 }
 if (!browser) { console.error('Could not launch a browser. Install Google Chrome or set CODEIMG_CHROME_PATH.\n' + last); process.exit(2); }

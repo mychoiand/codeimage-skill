@@ -35,10 +35,16 @@ def ensure_model(quiet=False):
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
         if not quiet:
             print(f"… downloading the cutout model (~170 MB) → {MODEL}")
-        r = subprocess.run(["curl", "-fsSL", "--max-time", "900", "-o", str(MODEL), MODEL_URL])
-        if r.returncode or not MODEL.exists():
-            MODEL.unlink(missing_ok=True)
-            return False, "model download failed"
+        import shutil
+        import urllib.request
+        tmp = MODEL.with_name(MODEL.name + ".part")
+        try:   # Python download (no curl needed — same on macOS, Linux and Windows)
+            with urllib.request.urlopen(urllib.request.Request(MODEL_URL, headers={"User-Agent": "codeimage"}), timeout=900) as r, open(tmp, "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            tmp.replace(MODEL)
+        except Exception as e:
+            tmp.unlink(missing_ok=True)
+            return False, f"model download failed: {e}"
     return True, str(MODEL)
 
 

@@ -1,5 +1,6 @@
 #!/bin/bash
-# codeimage skill installer: download (or update) → link into the Claude Code / Codex skill folders → dependencies and fonts → check
+# codeimage skill installer (macOS · Linux): download (or update) → link into the Claude Code / Codex / Antigravity skill folders
+# → dependencies and fonts → check. Windows: install.ps1
 # Usage: curl -fsSL https://raw.githubusercontent.com/mychoiand/codeimage-skill/main/install.sh | bash
 #        or bash install.sh [install dir, default ~/codeimage-skill]
 set -e
@@ -37,6 +38,9 @@ mkdir -p "$HOME/.claude/skills"
 ln -sfn "$DIR" "$HOME/.claude/skills/codeimage" && echo "✓ Claude Code: ~/.claude/skills/codeimage"
 if [ -d "$HOME/.codex" ]; then
   mkdir -p "$HOME/.codex/skills" && ln -sfn "$DIR" "$HOME/.codex/skills/codeimage-skill" && echo "✓ Codex: ~/.codex/skills/codeimage-skill"
+fi
+if [ -d "$HOME/.gemini" ]; then
+  mkdir -p "$HOME/.gemini/config/skills" && ln -sfn "$DIR" "$HOME/.gemini/config/skills/codeimage" && echo "✓ Antigravity / Gemini: ~/.gemini/config/skills/codeimage"
 fi
 
 PATH="$(dirname "$NODE"):$PATH" python3 "$DIR/scripts/codeimg.py" setup

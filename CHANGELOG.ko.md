@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · **한국어**
 
+## 2026-11-29 — 어느 에이전트·어느 OS 에서나
+- Claude Code 밖에서도: 설치 스크립트가 Claude Code·Codex 에 더해 Antigravity / Gemini(`~/.gemini/config/skills/codeimage`)도 연결한다. `AGENTS.md`·`GEMINI.md` 가 다른 에이전트를 `SKILL.md` 로 안내하고, `SKILL.md` 는 도구와 무관한 경로(`~/codeimage-skill/scripts`)를 쓴다.
+- Windows: `install.ps1`(정션 연결, 백업 브랜치를 남기는 갱신, 진짜 Python 확인, 창을 닫지 않고 멈춤). Chrome·Node·`npm.cmd` 를 Windows 경로에서 찾고, 다운로드는 curl 대신 Python, 파일·콘솔 출력은 UTF-8, 모아 보기 글꼴은 맑은 고딕으로 대신하며, GPU 가 없으면 소프트웨어 WebGL 로 그린다.
+- bash 전용이던 셀프 테스트를 `codeimg.py selftest` 로 옮겼다(`selftest.sh` 는 껍데기).
+- 글꼴은 굵기마다 TTF 한 파일로 받는다.
+- 인수인계 가이드: `docs/handover-agents.ko.md`(같은 OS 에서 Gemini·ChatGPT 로), `docs/handover-windows.ko.md`(영어 짝 포함).
+
 ## 2026-11-29 — 샘플
 - 코드로 그린 샘플 여섯 장(오로라 썸네일, 3D GPU 표지, 목업 + 손그림, 성운 숫자 카드, 실크 인용, 리퀴드 썸네일): README 갤러리, 미리보기 `docs/samples/`, 다시 만들 수 있는 spec·장면 `examples/samples/`.
 - `render` 가 코드 샷을 의존 순서대로 찍는다. 같은 spec 안에서 `plate` 를 다른 샷의 `"@id"` 배경으로 쓸 수 있다.
