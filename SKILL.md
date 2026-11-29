@@ -52,7 +52,17 @@ python3 $K/codeimg.py gen "scene description (English works best)" --out out/bg.
 - Prompts go to public services — **never put personal or private material in them.**
 - Provider comparison, limits, quality tips: `references/providers.md`.
 
-## 3. Freehand drawing
+## 3. Quality tools (free, local unless noted)
+
+- **Cut-out subject** — `codeimg.py cutout pic.png --out subj.png` (local ISNet model, no quota; first time `codeimg.py setup --cutout`). In a spec, `"cutout": true` on an AI shot also writes `<id>_cut.png` → use as `"subject": "@<id>_cut"` in the thumbnail.
+- **Thumbnail direction** — `layout`: `split` · `bold` · `center` · `poster`; `title_style`: `shadow` · `outline` · `marker` · `plain`; `subject` (cut-out over the layout), `chips` (token chips, optional `sub` values), `sticker`, `grain`.
+- **Prompt director** — `prompt` may be a dict `{subject, action, setting, material, camera, light, color, composition, mood, detail}`; write all fields in English. Model `auto` routes by `purpose` (`composition`→qwen, `texture`/`photo`→krea2, `detail`→flux2, `fast`→flux2-klein, `hero`→minimax) or by style; empty-space requests go to Qwen.
+- **Image bank** — free quota is ~3 a day, so pictures are made ahead and reused: `codeimg.py bank add|list|fill`; in data use `"bank:tag1,tag2"` (picture) or `"bankcut:tag"` (its cut-out). `"bank": "tags"` on an AI shot stores the result. A daily task can run `bank fill` on a queue (`examples/bank_queue.json`).
+- **Finishing** — `codeimg.py enhance in.png --out big.png --scale 2` (Lanczos + unsharp); `"enhance": true` on an AI shot.
+- **Benchmark** — `codeimg.py bench` renders the fixed set in `bench/` next to reference images (Codex) in one sheet. Run it after template changes.
+- **Kit for freehand scenes** — `CI.grain` · `CI.chip` · `CI.sticker` · `CI.bubble` · `CI.arrowSvg` · `CI.subject` · `CI.iso(svg).desk/server/laptop/cup/plant/person/box` (see `examples/iso_scene.html`).
+
+## 4. Freehand drawing
 
 ```
 python3 $K/codeimg.py new scenes/s01.html --size 16:9      # scaffold → draw the scene in HTML/SVG

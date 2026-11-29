@@ -2,6 +2,17 @@
 
 **English** · [한국어](CHANGELOG.ko.md)
 
+## 2026-11-29 — quality upgrade
+- Local cut-out (`cutout`, ISNet via onnxruntime, no quota) and `enhance` (upscale + sharpen); `setup --cutout`.
+- Thumbnail: layouts `split` · `bold` · `center` · `poster`, title effects (`shadow` · `outline` · `marker`), `subject` cut-outs, coloured token `chips`, `sticker`, soft glow and paper grain.
+- Kit in `base.js`/`base.css`: grain, chip, sticker, speech bubble, curved arrow, subject image, isometric parts (desk · server · laptop · cup · plant · person · box). Example `examples/iso_scene.html`.
+- Flow template: bigger, bolder labels; formulas stay on one line.
+- Prompt director: structured prompts and model routing (`model: auto`, `purpose`).
+- Image bank (`bank add|list|fill`, `bank:` / `bankcut:` references) with a starter queue.
+- Benchmark set `bench/` with Codex reference images (`codeimg.py bench`).
+- Fixes: CSS custom properties in `CI.h` styles; contact sheets include JPG/WebP.
+- All CLI output and template field docs in English.
+
 ## 2026-11-29 — English docs with Korean pairs
 - English is now the default for every document; each has a Korean pair (`*.ko.md`): README, SKILL, CHANGELOG, references (providers · templates · freehand), docs/concepts-and-usage.
 - `SKILL.md` (what Claude reads) is in English; `SKILL.ko.md` is its Korean translation.

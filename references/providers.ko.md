@@ -52,3 +52,8 @@
 | `AI Horde: not done within … — cancelled` | 대기열이 너무 김 | `--model real`(가벼운 모델) 또는 나중에 |
 | `blank image from the safety filter` | Horde 검열 오탐(사람이 없는 그림도 걸린다) | seed·표현을 바꿔 다시, 또는 Hugging Face |
 | `blank image from the safety filter` | Horde 검열 | 프롬프트에서 사람 신체 묘사 등을 바꾼다 |
+
+## 적은 무료 한도를 아껴 쓰는 법
+- **새 그림 대신 누끼**: AI 그림 한 장 → `cutout`(내 컴퓨터, 무제한) → 피사체를 여러 배치에 다시 쓴다.
+- **그림 창고**: 매일 예약 작업으로 `codeimg.py bank fill <queue.json> --max 3` 를 돌려 필요하기 전에 만들어 둔다. `bank:태그` / `bankcut:태그` 로 쓴다.
+- **프롬프트 감독 + 모델 고르기**: 항목별 프롬프트(`subject`, `light`, `camera`, `composition` …)와 `model: auto` + `purpose` 로 작업마다 실측상 가장 나은 모델에 보낸다.

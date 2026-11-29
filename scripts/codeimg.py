@@ -15,6 +15,10 @@ Usage
   codeimg.py gen "<English scene description>" --out x.png [--size 16:9] [--provider hf|horde|auto] [--model qwen]
                  [--style editorial] [--space left] [--variants 3] [--seed 7] [--grade '{..}']
   codeimg.py sheet <folder|png…> --out sheet.png    contact sheet for review (many images in one)
+  codeimg.py cutout in.png --out subject.png        remove the background locally (transparent PNG)
+  codeimg.py enhance in.png --out big.png [--scale 2]   local upscale + sharpen
+  codeimg.py bank add|list|fill …                   image bank (tags) — use in data as "bank:tag1,tag2"
+  codeimg.py bench                                  fixed benchmark set vs reference images (bench/)
 
 spec.json
 {
@@ -200,6 +204,13 @@ def run_jobs(jobs):
 def resolve_refs(v, outdir, base=None):
     """Turn image references in data into file URLs the browser can load.
     "@shotId" → that shot's PNG in the same spec · relative paths (image extensions) → absolute, relative to the spec folder."""
+    if isinstance(v, str) and (v.startswith("bank:") or v.startswith("bankcut:")):
+        cut = v.startswith("bankcut:")
+        hit = bank_find([t.strip() for t in v.split(":", 1)[1].split(",") if t.strip()], cut=cut)
+        if not hit:
+            print(f"  △ {v}: nothing in the image bank with these tags")
+            return v
+        return Path(hit["path"]).as_uri()
     if isinstance(v, str) and v.startswith("@") and re.fullmatch(r"@[\w.-]+", v):
         p = outdir / f"{v[1:]}.png"
         if not p.exists():
@@ -217,6 +228,79 @@ def resolve_refs(v, outdir, base=None):
     if isinstance(v, list):
         return [resolve_refs(x, outdir, base) for x in v]
     return v
+
+
+# ── image bank: pictures made earlier (free quota is small), reused by tags ──
+BANK = Path(os.environ.get("CODEIMG_BANK", Path.home() / ".cache" / "codeimage" / "bank"))
+
+
+def bank_index():
+    f = BANK / "index.json"
+    return json.loads(f.read_text()) if f.exists() else []
+
+
+def bank_add(src, tags, meta=None):
+    import datetime
+    BANK.mkdir(parents=True, exist_ok=True)
+    idx = bank_index()
+    bid = f"{datetime.datetime.now():%Y%m%d-%H%M%S}-{len(idx):03d}"
+    dst = BANK / f"{bid}{Path(src).suffix or '.png'}"
+    shutil.copy2(src, dst)
+    cut = Path(src).with_name(Path(src).stem + "_cut.png")
+    item = {"id": bid, "path": str(dst), "tags": sorted({t.lower() for t in tags if t}), **(meta or {})}
+    if cut.exists():
+        cdst = BANK / f"{bid}_cut.png"
+        shutil.copy2(cut, cdst)
+        item["cut"] = str(cdst)
+    idx.append(item)
+    (BANK / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1))
+    print(f"  ⇢ bank {bid} [{', '.join(item['tags'])}]")
+    return item
+
+
+def bank_find(tags, cut=False):
+    want = {t.lower() for t in tags}
+    hits = [i for i in bank_index() if want <= set(i["tags"])]
+    if cut:
+        hits = [dict(i, path=i["cut"]) for i in hits if i.get("cut")]
+    return hits[-1] if hits else None
+
+
+def cmd_bank(a):
+    sys.path.insert(0, str(SCRIPTS))
+    if a.action == "add":
+        for f in a.files:
+            bank_add(f, [t.strip() for t in (a.tags or "").split(",")])
+    elif a.action == "list":
+        want = {t.strip().lower() for t in (a.tags or "").split(",") if t.strip()}
+        rows = [i for i in bank_index() if want <= set(i["tags"])]
+        for i in rows:
+            print(f"{i['id']}  [{', '.join(i['tags'])}]  {'cut ' if i.get('cut') else ''}{i.get('model', '')}  {i['path']}")
+        print(f"{len(rows)} images in {BANK}")
+    elif a.action == "fill":
+        # queue.json: {"size": "16:9", "items": [{"prompt": …, "tags": [...], "style": …, "space": …, "cutout": true}]}
+        # Generates items in order until the free quota stops it; done items are marked so the next run continues.
+        q = Path(a.files[0])
+        spec = json.loads(q.read_text(encoding="utf-8"))
+        w, h = parse_size(spec.get("size", "16:9"))
+        tmp = BANK / "_work"
+        tmp.mkdir(parents=True, exist_ok=True)
+        made = 0
+        for i, it in enumerate(spec["items"]):
+            if it.get("done"):
+                continue
+            sid = f"q{i:03d}"
+            ok = run_ai(sid, {**it, "bank": it.get("tags", [])}, w, h, tmp, True)
+            if not ok:
+                print("stopped (probably the free quota) — the next run continues from here")
+                break
+            it["done"] = True
+            made += 1
+            q.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
+            if a.max and made >= a.max:
+                break
+        left = sum(1 for it in spec["items"] if not it.get("done"))
+        print(f"bank fill: {made} new · {left} left in the queue")
 
 
 def run_ai(sid, s, w, h, outdir, force):
@@ -237,6 +321,7 @@ def run_ai(sid, s, w, h, outdir, force):
         print(f"✗ {sid:<14} unknown provider '{prov}' — hf | horde | auto")
         return False
     prompt = post.build_prompt(s["prompt"], s.get("style", "editorial"), s.get("space"), s.get("text", False))
+    model = post.pick_model(s.get("model"), s.get("purpose"), s.get("style"), s.get("space"))
     negative = s.get("negative") or (None if s.get("text") else post.NEGATIVE)
     n = max(1, int(s.get("variants", 1)))
     base_seed = s.get("seed")
@@ -248,7 +333,7 @@ def run_ai(sid, s, w, h, outdir, force):
         for p in order:
             try:
                 if p == "hf":
-                    info = hf_image.generate(prompt, str(target), w, h, s.get("model") or hf_image.DEFAULT_MODEL, seed, negative)
+                    info = hf_image.generate(prompt, str(target), w, h, model, seed, negative)
                 else:
                     hm = s.get("horde_model") or (s.get("model") if prov == "horde" and s.get("model") else
                                                    ("photo" if s.get("style") == "photo" else "illust"))
@@ -256,7 +341,19 @@ def run_ai(sid, s, w, h, outdir, force):
                 if s.get("fit", "cover") == "cover":
                     hf_image.fit_cover(target, w * int(s.get("scale", 1)), h * int(s.get("scale", 1)))
                 post.grade(target, s.get("grade"))
+                if s.get("enhance"):
+                    import cutout as cut
+                    e = s["enhance"] if isinstance(s["enhance"], dict) else {}
+                    cut.enhance(target, target, e.get("scale", 1.5), e.get("sharpen", 0.6))
                 print(f"✓ {target.stem:<14} {info['sec']:5.1f}s  {target}  [{p}:{info['model']} seed {info.get('seed')}]")
+                if s.get("cutout"):
+                    import cutout as cut
+                    cp = target.with_name(target.stem + "_cut.png")
+                    ci = cut.cutout(target, cp)
+                    print(f"  ✂ {cp.name}  subject {int(ci['subject_share'] * 100)}% of the frame  (use as \"@{target.stem}_cut\")")
+                if s.get("bank"):
+                    bank_add(target, s["bank"] if isinstance(s["bank"], list) else [t.strip() for t in str(s["bank"]).split(",")],
+                             {"prompt": prompt, "model": info["model"], "seed": info.get("seed")})
                 made.append(target)
                 break
             except Exception as e:
@@ -278,6 +375,7 @@ def cmd_gen(a):
     out = Path(a.out).resolve()
     ok = run_ai(out.stem, {"prompt": a.prompt, "provider": a.provider, "model": a.model, "seed": a.seed, "negative": a.negative,
                            "style": a.style, "space": a.space, "text": a.text, "variants": a.variants,
+                           "purpose": a.purpose, "cutout": a.cutout, "bank": a.bank,
                            "grade": json.loads(a.grade) if a.grade else None, "fit": "none" if a.keep else "cover"},
                 w, h, out.parent, True)
     if ok:
@@ -414,7 +512,7 @@ def cmd_sheet(a):
     files = []
     for t in a.items:
         t = Path(t)
-        files += sorted(t.glob("*.png")) if t.is_dir() else [t]
+        files += sorted(f for f in t.iterdir() if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")) if t.is_dir() else [t]
     files = [f for f in files if f.resolve() != Path(a.out).resolve()]
     if not files:
         die("no PNGs to collect")
@@ -457,6 +555,52 @@ def cmd_sheet(a):
     print(f"✓ {a.out} ({len(files)} images)")
 
 
+def cmd_cutout(a):
+    sys.path.insert(0, str(SCRIPTS))
+    import cutout as cut
+    r = cut.cutout(a.src, a.out, a.feather, not a.no_trim)
+    print(f"✓ {a.out}  {r['size'][0]}×{r['size'][1]} · subject {int(r['subject_share'] * 100)}% of the frame")
+
+
+def cmd_enhance(a):
+    sys.path.insert(0, str(SCRIPTS))
+    import cutout as cut
+    r = cut.enhance(a.src, a.out, a.scale, a.sharpen)
+    print(f"✓ {a.out}  {r['size'][0]}×{r['size'][1]}")
+
+
+def cmd_bench(a):
+    """Fixed benchmark set: render bench/spec.json and put it next to the reference images (e.g. Codex) in one sheet."""
+    import datetime
+    bench = SKILL / "bench"
+    out = bench / "out" / f"{datetime.datetime.now():%Y%m%d-%H%M}"
+    spec = json.loads((bench / "spec.json").read_text(encoding="utf-8"))
+    spec["outdir"] = str(out)
+    for sh in spec["shots"]:
+        if "html" in sh:
+            sh["html"] = str((bench / sh["html"]).resolve())
+    tmp = out / "spec.json"
+    out.mkdir(parents=True, exist_ok=True)
+    tmp.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
+    a2 = argparse.Namespace(target=str(tmp), template=None, data=None, theme=None, size=None, out=None, only=None,
+                            scale=1, transparent=False, force=a.force)
+    try:
+        cmd_render(a2)
+    except SystemExit:
+        pass
+    pair = out / "pair"
+    pair.mkdir(exist_ok=True)
+    for t in spec.get("topics", []):
+        mine, ref = out / f"{t}.png", bench / "reference" / f"{t}.jpg"
+        if mine.exists():
+            shutil.copy2(mine, pair / f"{t}_A_codeimage.png")
+        if ref.exists():
+            shutil.copy2(ref, pair / f"{t}_B_reference.jpg")
+    a3 = argparse.Namespace(items=[str(pair)], out=str(out / "bench_sheet.png"), cols=2, width=900)
+    cmd_sheet(a3)
+    print(f"Open {out / 'bench_sheet.png'} and compare topic by topic (left codeimage · right reference)")
+
+
 def cmd_setup(a):
     npm = npm_bin()
     if not npm:
@@ -466,6 +610,11 @@ def cmd_setup(a):
     if r.returncode:
         die("npm install failed")
     ensure_fonts()
+    if getattr(a, "cutout", False):
+        sys.path.insert(0, str(SCRIPTS))
+        import cutout as cut
+        ok, msg = cut.ensure_model()
+        print(("✓ cutout model ready: " if ok else "✗ cutout setup failed: ") + msg)
     print("✓ Ready — verify with: codeimg.py preflight")
 
 
@@ -505,7 +654,30 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("preflight").set_defaults(fn=cmd_preflight)
-    sub.add_parser("setup").set_defaults(fn=cmd_setup)
+    p = sub.add_parser("setup")
+    p.add_argument("--cutout", action="store_true", help="also install onnxruntime + the local background-removal model (~170 MB)")
+    p.set_defaults(fn=cmd_setup)
+    p = sub.add_parser("cutout", help="remove the background locally → transparent PNG")
+    p.add_argument("src")
+    p.add_argument("--out", required=True)
+    p.add_argument("--feather", type=float, default=1.2)
+    p.add_argument("--no-trim", action="store_true")
+    p.set_defaults(fn=cmd_cutout)
+    p = sub.add_parser("enhance", help="local upscale + sharpen")
+    p.add_argument("src")
+    p.add_argument("--out", required=True)
+    p.add_argument("--scale", type=float, default=2)
+    p.add_argument("--sharpen", type=float, default=0.6)
+    p.set_defaults(fn=cmd_enhance)
+    p = sub.add_parser("bank", help="image bank: add · list · fill (from a prompt queue)")
+    p.add_argument("action", choices=["add", "list", "fill"])
+    p.add_argument("files", nargs="*")
+    p.add_argument("--tags")
+    p.add_argument("--max", type=int, help="fill: stop after this many new images")
+    p.set_defaults(fn=cmd_bank)
+    p = sub.add_parser("bench", help="render the fixed benchmark set next to the reference images")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(fn=cmd_bench)
     sub.add_parser("templates").set_defaults(fn=cmd_templates)
     p = sub.add_parser("new")
     p.add_argument("path")
@@ -537,6 +709,9 @@ def main():
     p.add_argument("--space", help="side to leave empty for text: left | right | top | bottom | center")
     p.add_argument("--text", action="store_true", help="allow text in the picture (default: no text — set text with templates)")
     p.add_argument("--variants", type=int, default=1, help="number of candidates (name_v2, _v3 …)")
+    p.add_argument("--purpose", help="model routing when --model is auto/empty: composition | texture | detail | fast | hero")
+    p.add_argument("--cutout", action="store_true", help="also save <name>_cut.png with the background removed (local)")
+    p.add_argument("--bank", help="also store the picture in the image bank with these comma-separated tags")
     p.add_argument("--grade", help='colour match JSON, e.g. \'{"tint": "#2563eb", "amount": 0.1, "vignette": 0.2}\'')
     p.set_defaults(fn=cmd_gen)
     p = sub.add_parser("sheet")

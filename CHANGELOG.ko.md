@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **한국어**
 
+## 2026-11-29 — 품질 고도화
+- 내 컴퓨터 누끼(`cutout`, onnxruntime 의 ISNet, 한도 없음)와 `enhance`(확대 + 선명도), `setup --cutout`.
+- 썸네일: 배치 `split` · `bold` · `center` · `poster`, 제목 효과(`shadow` · `outline` · `marker`), 누끼 `subject`, 색깔 토큰 `chips`, `sticker`, 은은한 빛·종이 질감.
+- `base.js`/`base.css` 부품: 질감, 칩, 스티커, 말풍선, 곡선 화살표, 피사체 그림, 등각 부품(책상·서버·노트북·컵·화분·사람·상자). 예시 `examples/iso_scene.html`.
+- 흐름도: 단계 글자를 더 크고 굵게, 수식은 한 줄로.
+- 프롬프트 감독: 항목별 프롬프트와 모델 자동 선택(`model: auto`, `purpose`).
+- 그림 창고(`bank add|list|fill`, `bank:` / `bankcut:` 참조)와 시작용 대기열.
+- 비교 기준 세트 `bench/`(Codex 참조 그림, `codeimg.py bench`).
+- 고침: `CI.h` 스타일의 CSS 변수, 모아 보기에 JPG/WebP 포함.
+- 명령 출력과 템플릿 항목 설명을 모두 영어로.
+
 ## 2026-11-29 — MIT 라이선스
 - `LICENSE`(MIT) 추가, README 라이선스 절 정리(글꼴 SIL OFL·AI 모델 라이선스 구분).
 

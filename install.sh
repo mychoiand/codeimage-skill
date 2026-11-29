@@ -28,4 +28,5 @@ fi
 
 PATH="$(dirname "$NODE"):$PATH" python3 "$DIR/scripts/codeimg.py" setup
 PATH="$(dirname "$NODE"):$PATH" python3 "$DIR/scripts/codeimg.py" preflight
+echo "Optional (local background removal, ~170 MB): python3 $DIR/scripts/codeimg.py setup --cutout"
 echo "✓ Done — docs: $DIR/docs/concepts-and-usage.md (Korean: docs/concepts-and-usage.ko.md)"

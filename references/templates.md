@@ -14,7 +14,7 @@ Comparison cards, 2–3 columns (stacked on tall screens).
 data: title · kicker · columns (required, [{title, items: [text…], tag (small label above)}]) · pick (column number to emphasise, 1-based) · caption
 
 ## flow
-Flow diagram: 2–6 steps joined by arrows (left→right on wide screens, top→bottom on tall ones).
+Flow diagram: 2–6 steps joined by arrows (left→right on wide screens, top→bottom on tall ones). Notes containing a formula (=, ×, +, −) stay on one line and shrink instead of wrapping.
 data: title · kicker · steps (required, [{label, note}] — label ~12 chars, note ~24 chars) · caption · active (step to emphasise, 1-based)
 
 ## list
@@ -37,7 +37,9 @@ data: value (required, e.g. "95.26%") · label (what the number means) · kicker
       trend (up | down — small arrow) · image (background picture "@shotId" · path, darkened so text stays readable)
 
 ## thumbnail
-Thumbnail · cover · hero image. Big title + abstract shapes on the right (below on tall screens). Text auto-fits its box.
+Thumbnail · cover · hero image. Big title + art (abstract shapes, a picture, or a cut-out subject). Text auto-fits its box.
 data: title (required) · highlight (part of the title in the accent colour) · kicker (small header) · subtitle · badge (pill label)
-      number (big number or short word on the shapes, e.g. "95%") · footer (small text at the bottom) · seed (shape layout, default title)
-      image (picture instead of shapes: "@shotId" (an AI shot in the same spec) or a path) · image_fit (cover | contain, default cover)
+      layout (split | bold | center | poster, default split) · title_style (plain | shadow | outline | marker, default shadow)
+      image (picture: "@shotId" or a path) · image_fit (cover | contain) · subject (cut-out PNG placed over the layout: "@shotId" or a path)
+      chips (["text", …] or [{text, sub}] — token-style chips) · sticker (tilted sticker text) · number (big number on the shapes)
+      footer (small text at the bottom) · seed (shape layout) · grain (texture opacity 0–0.2, default 0.05) · glow (soft background, default true)

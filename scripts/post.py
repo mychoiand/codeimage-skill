@@ -39,8 +39,33 @@ NO_TEXT = "no text, no letters, no words, no watermark, no logo"
 NEGATIVE = "text, letters, watermark, logo, signature, blurry, low resolution, jpeg artifacts, deformed, extra fingers, cluttered"
 
 
+# Prompt director: a structured prompt (dict) is joined in a fixed order that free models follow well.
+FIELDS = ["subject", "action", "setting", "material", "camera", "light", "color", "composition", "mood", "detail"]
+# Model routing by purpose (Hugging Face models in hf_image.SPACES)
+PURPOSE_MODEL = {"composition": "qwen", "layout": "qwen", "space": "qwen", "texture": "krea2", "photo": "krea2",
+                 "detail": "flux2", "fast": "flux2-klein", "hero": "minimax", "text": "qwen"}
+STYLE_MODEL = {"photo": "krea2", "editorial": "qwen", "isometric": "qwen", "flat": "qwen", "watercolor": "krea2", "tech": "flux2-klein"}
+
+
+def pick_model(model=None, purpose=None, style=None, space=None):
+    """model "auto" (or None) → by purpose, else by style; empty-space requests go to Qwen (measured best)."""
+    if model and model != "auto":
+        return model
+    if purpose in PURPOSE_MODEL:
+        return PURPOSE_MODEL[purpose]
+    if space:
+        return "qwen"
+    return STYLE_MODEL.get(style or "editorial", "krea2")
+
+
+def join_prompt(prompt):
+    if isinstance(prompt, dict):
+        return ", ".join(str(prompt[k]).strip().rstrip(".") for k in FIELDS if prompt.get(k))
+    return str(prompt).strip().rstrip(".")
+
+
 def build_prompt(prompt, style="editorial", space=None, text=False):
-    parts = [prompt.strip().rstrip(".")]
+    parts = [join_prompt(prompt)]
     if style and STYLES.get(style):
         parts.append(STYLES[style])
     if space and space in SPACE:

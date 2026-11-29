@@ -1,95 +1,170 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-Thumbnail · cover · hero image. Big title + abstract shapes on the right (below on tall screens). Text auto-fits its box.
+Thumbnail · cover · hero image. Big title + art (abstract shapes, a picture, or a cut-out subject). Text auto-fits its box.
 data: title (required) · highlight (part of the title in the accent colour) · kicker (small header) · subtitle · badge (pill label)
-      number (big number or short word on the shapes, e.g. "95%") · footer (small text at the bottom) · seed (shape layout, default title)
-      image (picture instead of shapes: "@shotId" (an AI shot in the same spec) or a path) · image_fit (cover | contain, default cover)
+      layout (split | bold | center | poster, default split) · title_style (plain | shadow | outline | marker, default shadow)
+      image (picture: "@shotId" or a path) · image_fit (cover | contain) · subject (cut-out PNG placed over the layout: "@shotId" or a path)
+      chips (["text", …] or [{text, sub}] — token-style chips) · sticker (tilted sticker text) · number (big number on the shapes)
+      footer (small text at the bottom) · seed (shape layout) · grain (texture opacity 0–0.2, default 0.05) · glow (soft background, default true)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
 <script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
 <script src="{{ASSETS}}/base.js"></script>
 <style>
-  .wrap { position: absolute; inset: 0; display: grid; grid-template-columns: 60% 40%; }
-  body.tall .wrap { grid-template-columns: 1fr; grid-template-rows: 54% 46%; }
-  body.square .wrap { grid-template-columns: 1fr; grid-template-rows: 62% 38%; }
-  .text { position: relative; z-index: 2; padding: calc(var(--u) * 8) calc(var(--u) * 4) calc(var(--u) * 7) calc(var(--u) * 7);
-          display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2.4); min-height: 0; }
-  body.tall .text, body.square .text { padding: calc(var(--u) * 9) calc(var(--u) * 7) calc(var(--u) * 2); justify-content: flex-end; }
-  .kicker { font-size: calc(var(--u) * 2.6); }
-  .title { flex: 0 1 auto; height: calc(var(--u) * 40); font-size: calc(var(--u) * 13); display: flex; align-items: flex-end; }
+  .glow { position: absolute; inset: 0; pointer-events: none; }
+  .wrap { position: absolute; inset: 0; display: grid; grid-template-columns: 58% 42%; z-index: 2; }
+  .text { position: relative; z-index: 3; padding: calc(var(--u) * 8) calc(var(--u) * 3) calc(var(--u) * 7) calc(var(--u) * 7);
+          display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2.2); min-height: 0; }
+  .kicker { font-size: calc(var(--u) * 2.5); letter-spacing: .1em; }
+  .title { height: calc(var(--u) * 40); font-size: calc(var(--u) * 13); display: flex; align-items: flex-end; flex: none; }
   .title > span { display: block; width: 100%; }
-  body.tall .title { height: calc(var(--u) * 52); }
-  body.square .title { height: calc(var(--u) * 30); }
   .bar { width: calc(var(--u) * 9); height: calc(var(--u) * .9); background: var(--accent); border-radius: 99px; }
-  .sub { font-size: calc(var(--u) * 3.5); line-height: 1.42; color: var(--dim); max-height: calc(var(--u) * 10.5); }
-  .badge { align-self: flex-start; background: var(--accent); color: #fff; font-weight: 700; border-radius: 999px;
-           padding: .45em 1.05em; font-size: calc(var(--u) * 2.5); letter-spacing: -.01em; }
-  .art { position: relative; min-height: 0; }
-  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sub { font-size: calc(var(--u) * 3.6); line-height: 1.4; color: var(--dim); max-height: calc(var(--u) * 10.5); font-weight: 600; }
+  .badge { align-self: flex-start; background: var(--accent); color: #fff; font-weight: 800; border-radius: 999px; padding: .45em 1.05em; font-size: calc(var(--u) * 2.5); }
+  .chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4); align-items: flex-start; margin-top: calc(var(--u) * .6); }
+  body.l-bold .chip-t { font-size: calc(var(--u) * 4.6); padding: calc(var(--u) * 1.2) calc(var(--u) * 2.2); }
+  body.l-bold .chips { gap: calc(var(--u) * 1.8); }
+  .art { position: relative; min-height: 0; z-index: 2; }
+  .art svg.shapes { position: absolute; inset: 0; width: 100%; height: 100%; }
   .num { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center;
-         font-family: var(--num); color: #fff; line-height: 1; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(0,0,0,.18); }
-  .pic { position: absolute; inset: calc(var(--u) * 4); border-radius: calc(var(--u) * 3); overflow: hidden;
-         box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 4) rgba(15,20,30,.18); }
-  body.wide .pic { inset: calc(var(--u) * 7) calc(var(--u) * 6) calc(var(--u) * 7) 0; }
+         font-family: var(--num); color: #fff; line-height: 1; text-shadow: 0 2px 18px rgba(0,0,0,.18); }
+  .pic { position: absolute; inset: calc(var(--u) * 7) calc(var(--u) * 6) calc(var(--u) * 7) 0; border-radius: calc(var(--u) * 3); overflow: hidden;
+         box-shadow: 0 calc(var(--u) * 1.2) calc(var(--u) * 4) rgba(15,20,30,.2); transform: rotate(var(--tilt, 0deg)); }
   .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .kicker { letter-spacing: .1em; }
+  .stk { position: absolute; z-index: 6; }
   .footer { position: absolute; left: calc(var(--u) * 7); bottom: calc(var(--u) * 4.5); font-size: calc(var(--u) * 2.2);
-            color: var(--dim); font-family: var(--mono); letter-spacing: .04em; z-index: 3; }
+            color: var(--dim); font-family: var(--mono); letter-spacing: .04em; z-index: 6; }
+  .subj { position: absolute; z-index: 4; }
+
+  /* bold: huge title across, chips under it, subject bottom-right */
+  body.l-bold .wrap { grid-template-columns: 1fr; }
+  body.l-bold .text { padding: calc(var(--u) * 7) calc(var(--u) * 7); justify-content: flex-start; width: 74%; }
+  body.l-bold .title { height: calc(var(--u) * 46); font-size: calc(var(--u) * 17); }
+  body.l-bold .art { display: none; }
+  /* center: centred text */
+  body.l-center .wrap { grid-template-columns: 1fr; }
+  body.l-center .text { align-items: center; text-align: center; padding: calc(var(--u) * 8) calc(var(--u) * 12); }
+  body.l-center .title { justify-content: center; height: calc(var(--u) * 36); }
+  body.l-center .bar, body.l-center .badge { align-self: center; }
+  body.l-center .chips { justify-content: center; }
+  body.l-center .art { display: none; }
+  /* poster: full-bleed picture, text bottom-left in white */
+  body.l-poster .wrap { grid-template-columns: 1fr; }
+  body.l-poster .text { justify-content: flex-end; padding-bottom: calc(var(--u) * 9); width: 72%; --fg: #fff; --dim: rgba(255,255,255,.82); color: #fff; }
+  body.l-poster .art { display: none; }
+  .bgpic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .bgshade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8,10,14,.82) 0%, rgba(8,10,14,.55) 45%, rgba(8,10,14,.05) 80%); }
+  body.tall.l-poster .bgshade { background: linear-gradient(0deg, rgba(8,10,14,.88) 0%, rgba(8,10,14,.5) 45%, rgba(8,10,14,0) 75%); }
+  /* tall / square: stack */
+  body.tall .wrap, body.square .wrap { grid-template-columns: 1fr; grid-template-rows: 55% 45%; }
+  body.tall .text, body.square .text { padding: calc(var(--u) * 9) calc(var(--u) * 7) calc(var(--u) * 2); justify-content: flex-end; width: auto; }
+  body.tall .title { height: calc(var(--u) * 54); }
+  body.square .title { height: calc(var(--u) * 30); }
+  body.tall.l-bold .wrap, body.tall.l-center .wrap, body.tall.l-poster .wrap { grid-template-rows: 1fr; }
 </style>
 </head><body><div id="stage"></div>
 <script>
 CI.run(async () => {
   const { data: d, h, s, u, W, H } = CI;
+  const layout = ['split', 'bold', 'center', 'poster'].includes(d.layout) ? d.layout : 'split';
+  document.body.classList.add('l-' + layout);
   const stage = CI.stage();
-  const accent = CI.css('--accent'), accent2 = CI.css('--accent2'), fg = CI.css('--fg'), bg = CI.css('--bg'), line = CI.css('--line');
-  const titleSpan = h('span', {}, CI.mark(d.title || 'Title', d.highlight));
-  const title = h('div', { class: 'title display fit' }, titleSpan);
+  const accent = CI.css('--accent'), accent2 = CI.css('--accent2'), fg = CI.css('--fg'), line = CI.css('--line');
+  const waits = [];
+  const loadImg = (img) => waits.push(img.decode().catch(() => CI.warn('image failed to load: ' + img.src)));
+
+  // soft background glow
+  if (d.glow !== false && layout !== 'poster') {
+    const g = CI.svgRoot(W, H, { class: 'glow' });
+    g.append(s('defs', {}, s('filter', { id: 'bl', x: '-50%', y: '-50%', width: '200%', height: '200%' }, s('feGaussianBlur', { stdDeviation: Math.max(W, H) * 0.08 }))));
+    const r0 = CI.rand((d.seed ?? d.title) + 'g');
+    const gg = s('g', { filter: 'url(#bl)', opacity: 0.22 });
+    gg.append(s('circle', { cx: W * (0.75 + r0() * 0.2), cy: H * (0.2 + r0() * 0.3), r: Math.max(W, H) * 0.22, fill: accent }),
+      s('circle', { cx: W * (0.1 + r0() * 0.3), cy: H * (0.85 + r0() * 0.1), r: Math.max(W, H) * 0.18, fill: accent2 }));
+    g.append(gg);
+    stage.append(g);
+  }
+  if (layout === 'poster' && d.image) {
+    const bg = h('img', { class: 'bgpic', src: d.image, alt: '' });
+    stage.append(bg, h('div', { class: 'bgshade' }));
+    loadImg(bg);
+  }
+
+  const titleStyle = d.title_style || 'shadow';
+  const title = h('div', { class: `title display fit t-${titleStyle}` }, h('span', {}, CI.mark(d.title || 'Title', d.highlight)));
+  const chips = Array.isArray(d.chips) && d.chips.length
+    ? h('div', { class: 'chips' }, d.chips.map((c, i) => {
+        const o = typeof c === 'string' ? { text: c } : c;
+        const cols = [accent, accent2, CI.css('--accent3'), CI.mix(accent, '#a855f7', 0.6), CI.mix(accent2, '#ef4444', 0.5)];
+        return CI.chip(o.text, { sub: o.sub, color: o.color || cols[i % cols.length] });
+      })) : null;
   const text = h('div', { class: 'text' },
     d.kicker && h('div', { class: 'kicker', text: d.kicker }),
     title, h('div', { class: 'bar' }),
     d.subtitle && h('div', { class: 'sub fit', text: d.subtitle }),
+    chips,
     d.badge && h('div', { class: 'badge', text: d.badge }));
   const art = h('div', { class: 'art' });
   stage.append(h('div', { class: 'wrap' }, text, art));
   if (d.footer) stage.append(h('div', { class: 'footer', text: d.footer }));
 
   const aw = art.clientWidth, ah = art.clientHeight, m = Math.min(aw, ah);
-  if (d.image) {
+  if (layout === 'split' && d.image) {
     const img = h('img', { src: d.image, alt: '' });
     if (d.image_fit === 'contain') img.style.objectFit = 'contain';
-    art.append(h('div', { class: 'pic' }, img));
-    await img.decode().catch(() => CI.warn('image failed to load: ' + d.image));
-  } else {
-  // abstract shapes (same seed → same picture)
-  const r = CI.rand(d.seed ?? d.title);
-  const svg = CI.svgRoot(aw, ah);
-  const cx = aw * (0.5 + (r() - 0.5) * 0.2), cy = ah * (0.5 + (r() - 0.5) * 0.2);
-  const defs = s('defs', {}, s('linearGradient', { id: 'g1', x1: 0, y1: 0, x2: 1, y2: 1 },
-    s('stop', { offset: 0, 'stop-color': accent }), s('stop', { offset: 1, 'stop-color': CI.mix(accent, accent2, 0.55) })),
-    s('pattern', { id: 'dots', width: u * 2.6, height: u * 2.6, patternUnits: 'userSpaceOnUse' },
-      s('circle', { cx: u * 1.3, cy: u * 1.3, r: u * 0.32, fill: CI.alpha(fg.startsWith('#') ? fg : '#14161a', 0.22) })));
-  svg.append(defs);
-  svg.append(s('rect', { x: aw * 0.08, y: ah * 0.1, width: aw * 0.84, height: ah * 0.8, rx: u * 3, fill: 'url(#dots)' }));
-  for (let i = 0; i < 4; i++) {
-    svg.append(s('circle', { cx, cy, r: m * (0.18 + i * 0.09), fill: 'none', stroke: i % 2 ? line : CI.alpha(accent, 0.35),
+    art.append(h('div', { class: 'pic', style: { '--tilt': (d.tilt ?? 0) + 'deg' } }, img));
+    loadImg(img);
+  } else if (layout === 'split' && !d.subject) {
+    // abstract shapes (same seed → same picture)
+    const r = CI.rand(d.seed ?? d.title);
+    const svg = CI.svgRoot(aw, ah, { class: 'shapes' });
+    const cx = aw * (0.5 + (r() - 0.5) * 0.2), cy = ah * (0.5 + (r() - 0.5) * 0.2);
+    svg.append(s('defs', {}, s('linearGradient', { id: 'g1', x1: 0, y1: 0, x2: 1, y2: 1 },
+      s('stop', { offset: 0, 'stop-color': accent }), s('stop', { offset: 1, 'stop-color': CI.mix(accent, accent2, 0.55) })),
+      s('pattern', { id: 'dots', width: u * 2.6, height: u * 2.6, patternUnits: 'userSpaceOnUse' },
+        s('circle', { cx: u * 1.3, cy: u * 1.3, r: u * 0.32, fill: CI.alpha(fg.startsWith('#') ? fg : '#14161a', 0.22) }))));
+    svg.append(s('rect', { x: aw * 0.08, y: ah * 0.1, width: aw * 0.84, height: ah * 0.8, rx: u * 3, fill: 'url(#dots)' }));
+    for (let i = 0; i < 4; i++) svg.append(s('circle', { cx, cy, r: m * (0.18 + i * 0.09), fill: 'none', stroke: i % 2 ? line : CI.alpha(accent, 0.35),
       'stroke-width': u * (i === 1 ? 0.5 : 0.25), 'stroke-dasharray': i === 3 ? `${u} ${u * 1.4}` : null }));
+    svg.append(s('circle', { cx: cx + m * 0.12, cy: cy - m * 0.1, r: m * 0.2, fill: 'url(#g1)' }));
+    svg.append(s('rect', { x: cx - m * 0.36, y: cy + m * 0.12, width: m * 0.22, height: m * 0.22, rx: u, fill: accent2,
+      transform: `rotate(${Math.round(r() * 30 - 15)} ${cx - m * 0.25} ${cy + m * 0.23})` }));
+    svg.append(s('circle', { cx: cx - m * 0.28, cy: cy - m * 0.3, r: m * 0.035, fill: fg }));
+    art.append(svg);
+    if (d.number) {
+      const R = m * 0.2, n = h('div', { class: 'num fit', text: d.number });
+      Object.assign(n.style, { left: (cx + m * 0.12 - R * 0.86) + 'px', top: (cy - m * 0.1 - R * 0.6) + 'px', width: R * 1.72 + 'px', height: R * 1.2 + 'px' });
+      art.append(n);
+      CI.fit(n, { max: R * 1.1, min: u * 3 });
+    }
   }
-  svg.append(s('circle', { cx: cx + m * 0.12, cy: cy - m * 0.1, r: m * 0.2, fill: 'url(#g1)', opacity: d.number ? 0.92 : 1 }));
-  svg.append(s('rect', { x: cx - m * 0.36, y: cy + m * 0.12, width: m * 0.22, height: m * 0.22, rx: u, fill: accent2,
-    transform: `rotate(${Math.round(r() * 30 - 15)} ${cx - m * 0.25} ${cy + m * 0.23})` }));
-  svg.append(s('circle', { cx: cx - m * 0.28, cy: cy - m * 0.3, r: m * 0.035, fill: fg }));
-  art.append(svg);
-  if (d.number) {                       // fit inside the gradient circle
-    const R = m * 0.2, n = h('div', { class: 'num fit', text: d.number });
-    Object.assign(n.style, { left: (cx + m * 0.12 - R * 0.86) + 'px', top: (cy - m * 0.1 - R * 0.6) + 'px', width: R * 1.72 + 'px', height: R * 1.2 + 'px' });
-    art.append(n);
-    CI.fit(n, { max: R * 1.1, min: u * 3 });
+
+  // cut-out subject: right side, overlapping, with soft shadow
+  if (d.subject) {
+    const sub = CI.subject(d.subject, { tilt: d.subject_tilt ?? 0 });
+    const tall = CI.shape !== 'wide';
+    const box = tall ? { w: W * 0.86, h: H * 0.42, x: W * 0.07, y: H * 0.55 }
+      : layout === 'bold' ? { w: W * 0.44, h: H * 0.78, x: W * 0.56, y: H * 0.2 }
+      : layout === 'center' ? { w: W * 0.3, h: H * 0.42, x: W * 0.68, y: H * 0.56 }
+      : { w: W * 0.46, h: H * 0.84, x: W * 0.53, y: H * 0.1 };
+    Object.assign(sub.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px', objectFit: 'contain', objectPosition: tall ? 'center bottom' : 'right center' });
+    sub.classList.add('subj');
+    stage.append(sub);
+    loadImg(sub);
   }
+  if (d.sticker) {
+    const st = CI.sticker(d.sticker, { rotate: -7 });
+    st.classList.add('stk');
+    Object.assign(st.style, CI.shape === 'wide' ? { right: u * 6 + 'px', top: u * 6 + 'px' } : { right: u * 6 + 'px', top: H * 0.52 + 'px' });
+    stage.append(st);
   }
-  CI.fit(title, { max: u * (CI.shape === 'wide' ? 13.5 : 12.5), min: u * 4 });
-  if (d.subtitle) CI.fit(text.querySelector('.sub'), { max: u * 3.5, min: u * 2.2 });
+  await Promise.all(waits);
+  const maxT = { split: 13.5, bold: 17, center: 13, poster: 13 }[layout] * (CI.shape === 'wide' ? 1 : 0.95);
+  CI.fit(title, { max: u * maxT, min: u * 4 });
+  if (d.subtitle) CI.fit(text.querySelector('.sub'), { max: u * 3.6, min: u * 2.2 });
+  CI.grain(d.grain ?? 0.05);
 });
 </script>
 </body></html>

@@ -32,7 +32,30 @@ body.transparent #stage { background: transparent; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: calc(var(--u) * 2.2);
         box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgba(15, 20, 30, .08); }
 body.dark .card { box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgba(0, 0, 0, .35); }
-.fit { overflow: hidden; }              /* CI.fit() 대상: 크기가 정해진 상자 */
+.fit { overflow: hidden; }              /* CI.fit() target: a box with a fixed size */
 em.hl { font-style: normal; color: var(--accent); }
 .abs { position: absolute; }
 .fill { position: absolute; inset: 0; }
+
+/* ── kit parts ── */
+.chip { display: inline-flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .5); }
+.chip-t { background: var(--chip, var(--accent)); color: #fff; font-weight: 800; letter-spacing: -.02em; border-radius: calc(var(--u) * 1.2);
+          padding: calc(var(--u) * 1) calc(var(--u) * 1.8); font-size: calc(var(--u) * 3.4); box-shadow: 0 calc(var(--u) * .55) 0 rgba(0,0,0,.16); }
+.chip-s { font-family: var(--mono); font-weight: 700; font-size: calc(var(--u) * 2.1); color: var(--dim); background: var(--card); border: 1px solid var(--line);
+          border-radius: 99px; padding: .2em .7em; }
+.sticker { display: inline-block; background: var(--st, var(--accent2)); color: #1a1a1a; font-weight: 900; letter-spacing: -.02em;
+           padding: calc(var(--u) * 1.1) calc(var(--u) * 2.2); border-radius: calc(var(--u) * 1.2); font-size: calc(var(--u) * 3.4);
+           box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 1.6) rgba(0,0,0,.18); }
+.bubble { position: relative; display: inline-block; background: var(--card); color: var(--fg); border: calc(var(--u) * .3) solid var(--fg);
+          border-radius: calc(var(--u) * 2.4); padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2); font-weight: 800; font-size: calc(var(--u) * 2.8); }
+.bubble::after { content: ''; position: absolute; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); background: var(--card);
+                 border-right: calc(var(--u) * .3) solid var(--fg); border-bottom: calc(var(--u) * .3) solid var(--fg); }
+.bubble.tail-down::after { left: 22%; bottom: calc(var(--u) * -1.35); transform: rotate(45deg); }
+.bubble.tail-left::after { left: calc(var(--u) * -1.35); top: 40%; transform: rotate(135deg); }
+.bubble.tail-right::after { right: calc(var(--u) * -1.35); top: 40%; transform: rotate(-45deg); }
+.subject { position: absolute; max-width: none; }
+/* title effects (add to a .display element) */
+.t-shadow { text-shadow: 0 calc(var(--u) * .45) 0 color-mix(in srgb, var(--fg) 16%, transparent), 0 calc(var(--u) * 1.2) calc(var(--u) * 2.4) rgba(0,0,0,.12); }
+.t-outline { -webkit-text-stroke: calc(var(--u) * .5) var(--fg); color: var(--bg) !important; paint-order: stroke fill; }
+.t-outline em.hl { color: var(--accent); -webkit-text-stroke: calc(var(--u) * .5) var(--fg); }
+.t-marker em.hl { color: var(--fg); background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent2) 75%, transparent) 58% 92%, transparent 92%); }

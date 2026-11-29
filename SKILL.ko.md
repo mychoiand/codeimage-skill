@@ -47,7 +47,17 @@ python3 $K/codeimg.py gen "장면 묘사(영어가 정확)" --out out/bg.png --s
 - 프롬프트는 공개 서비스로 전송된다 — **개인 정보·비공개 자료를 넣지 않는다.**
 - 공급자 비교·한도·품질 요령: `references/providers.ko.md`.
 
-## 3. 직접 그리기
+## 3. 품질 도구 (따로 적지 않으면 무료·내 컴퓨터)
+
+- **피사체 누끼** — `codeimg.py cutout pic.png --out subj.png` (내 컴퓨터의 ISNet 모델, 한도 없음. 처음 한 번 `codeimg.py setup --cutout`). spec 의 AI 샷에 `"cutout": true` 를 주면 `<id>_cut.png` 도 만든다 → 썸네일에 `"subject": "@<id>_cut"`.
+- **썸네일 연출** — `layout`: `split` · `bold` · `center` · `poster` / `title_style`: `shadow` · `outline` · `marker` · `plain` / `subject`(배치 위에 얹는 누끼) · `chips`(토큰 칩, `sub` 값 선택) · `sticker` · `grain`.
+- **프롬프트 감독** — `prompt` 를 `{subject, action, setting, material, camera, light, color, composition, mood, detail}` 사전으로 줄 수 있다(모두 영어로). 모델 `auto` 는 `purpose`(`composition`→qwen, `texture`/`photo`→krea2, `detail`→flux2, `fast`→flux2-klein, `hero`→minimax) 또는 화풍으로 고르고, 여백 요청은 Qwen 으로 보낸다.
+- **그림 창고** — 무료 한도가 하루 약 3장이라 미리 만들어 쌓아 두고 다시 쓴다: `codeimg.py bank add|list|fill`, data 에서 `"bank:태그1,태그2"`(그림) · `"bankcut:태그"`(누끼). AI 샷에 `"bank": "태그"` 를 주면 결과를 창고에 넣는다. 매일 예약 작업이 대기열(`examples/bank_queue.json`)로 `bank fill` 을 돌릴 수 있다.
+- **후처리** — `codeimg.py enhance in.png --out big.png --scale 2`(Lanczos 확대 + 선명도), AI 샷에 `"enhance": true`.
+- **비교 기준 세트** — `codeimg.py bench` 가 `bench/` 의 고정 시험지를 렌더해 참조 그림(Codex)과 한 장에 나란히 놓는다. 템플릿을 고친 뒤 돌린다.
+- **직접 그리기 부품** — `CI.grain` · `CI.chip` · `CI.sticker` · `CI.bubble` · `CI.arrowSvg` · `CI.subject` · `CI.iso(svg).desk/server/laptop/cup/plant/person/box` (예: `examples/iso_scene.html`).
+
+## 4. 직접 그리기
 
 ```
 python3 $K/codeimg.py new scenes/s01.html --size 16:9      # 틀 → 장면을 HTML/SVG 로 그린다

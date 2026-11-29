@@ -51,3 +51,8 @@ Researched and excluded
 | `request rejected HTTP 4xx/5xx` | Space asleep or changed | another `model`, later |
 | `AI Horde: not done within … — cancelled` | queue too long | `--model real` (lighter) or later |
 | `blank image from the safety filter` | Horde censorship false positive | change seed/wording, or Hugging Face |
+
+## Getting more out of the small free quota
+- **Cut-out instead of a new picture**: one AI picture → `cutout` (local, unlimited) → reuse the subject in many layouts.
+- **Image bank**: let a daily task run `codeimg.py bank fill <queue.json> --max 3` so pictures exist before you need them; reference them as `bank:tag` / `bankcut:tag`.
+- **Prompt director + routing**: structured prompts (`subject`, `light`, `camera`, `composition` …) and `model: auto` with `purpose` send each job to the model that is measured best for it.

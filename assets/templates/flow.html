@@ -11,7 +11,7 @@ data: title · kicker · steps (required, [{label, note}] — label ~12 chars, n
 <style>
   .wrap { position: absolute; inset: 0; padding: calc(var(--u) * 7); display: flex; flex-direction: column; gap: calc(var(--u) * 2.4); }
   .kicker { font-size: calc(var(--u) * 2.4); letter-spacing: .1em; }
-  .title { font-size: calc(var(--u) * 6.4); height: calc(var(--u) * 9); flex: none; }
+  .title { font-size: calc(var(--u) * 9); height: calc(var(--u) * 12); flex: none; }
   .body { flex: 1; display: flex; align-items: center; min-height: 0; }
   .row { width: 100%; display: flex; align-items: stretch; gap: calc(var(--u) * 1.4); }
   body.tall .row, body.square .row { flex-direction: column; }
@@ -21,13 +21,14 @@ data: title · kicker · steps (required, [{label, note}] — label ~12 chars, n
   .no { width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); border-radius: 50%; background: var(--accent); color: #fff; flex: none;
         display: flex; align-items: center; justify-content: center; font-family: var(--num); font-size: calc(var(--u) * 3.4); }
   .tx { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2); min-width: 0; flex: 1; }
-  .label { font-weight: 800; font-size: calc(var(--u) * 4.4); line-height: 1.2; letter-spacing: -.025em; max-height: calc(var(--u) * 11); }
-  .note { color: var(--dim); font-size: calc(var(--u) * 3); line-height: 1.38; max-height: calc(var(--u) * 8.5); }
+  .label { font-weight: 900; font-size: calc(var(--u) * 5.2); line-height: 1.18; letter-spacing: -.03em; max-height: calc(var(--u) * 13); }
+  .note { color: var(--fg); font-weight: 700; font-size: calc(var(--u) * 3.6); line-height: 1.32; max-height: calc(var(--u) * 10); }
   .step.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 4) rgba(37,99,235,.28); }
   .step.on .no { background: #fff; color: var(--accent); }
   .step.on .note { color: rgba(255,255,255,.86); }
   .arrow { flex: none; align-self: center; color: var(--accent); width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); }
   body.tall .arrow, body.square .arrow { transform: rotate(90deg); }
+  .note.formula { white-space: nowrap; }
   .caption { color: var(--dim); font-size: calc(var(--u) * 2.3); flex: none; }
 </style>
 </head><body><div id="stage"></div>
@@ -40,15 +41,16 @@ CI.run(() => {
   steps.forEach((st, i) => {
     if (i) row.append(CI.svgRoot(24, 24, { class: 'arrow' }).appendChild(s('path', { d: 'M5 12h12M12 6l6 6-6 6', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })).parentNode);
     const label = h('div', { class: 'label fit', text: st.label || '' });
-    const note = st.note ? h('div', { class: 'note fit', text: st.note }) : null;
+    const note = st.note ? h('div', { class: 'note fit' + (/[=×÷+−]/.test(st.note) ? ' formula' : ''), text: st.note }) : null;
     row.append(h('div', { class: 'step card' + (d.active === i + 1 ? ' on' : '') }, h('div', { class: 'no', text: i + 1 }), h('div', { class: 'tx' }, label, note)));
   });
   const title = d.title ? h('div', { class: 'title display fit' }, CI.mark(d.title, d.highlight)) : null;
+  CI.grain(0.04);
   CI.stage().append(h('div', { class: 'wrap' }, d.kicker && h('div', { class: 'kicker', text: d.kicker }), title, h('div', { class: 'body' }, row),
     d.caption && h('div', { class: 'caption', text: d.caption })));
-  if (title) CI.fit(title, { max: u * 6.4, min: u * 3 });
-  document.querySelectorAll('.label').forEach((el) => CI.fit(el, { max: u * 4.4, min: u * 2.2 }));
-  document.querySelectorAll('.note').forEach((el) => CI.fit(el, { max: u * 3, min: u * 1.7 }));
+  if (title) CI.fit(title, { max: u * 9, min: u * 3 });
+  document.querySelectorAll('.label').forEach((el) => CI.fit(el, { max: u * 5.2, min: u * 2.2 }));
+  document.querySelectorAll('.note').forEach((el) => CI.fit(el, { max: u * 3.6, min: u * 1.7 }));
 });
 </script>
 </body></html>

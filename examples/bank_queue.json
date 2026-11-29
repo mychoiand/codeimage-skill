@@ -1,0 +1,16 @@
+{
+ "about": "Starter queue for `codeimg.py bank fill`. Copy to ~/.cache/codeimage/bank/queue.json; items are marked done as they are made (free quota: ~3 a day).",
+ "size": "16:9",
+ "items": [
+  {"tags": ["bg", "desk", "night", "photo"], "style": "photo", "space": "left", "prompt": {"subject": "cozy desk at night with a laptop showing colorful charts, a ceramic mug with steam, a small potted plant", "light": "warm lamp light and cool blue window light", "camera": "35mm, shallow depth of field"}},
+  {"tags": ["subject", "robot", "isometric"], "style": "isometric", "cutout": true, "prompt": {"subject": "a friendly small robot assistant holding a glowing tablet", "material": "matte plastic and soft metal", "light": "soft studio light", "composition": "centered, plain light background"}},
+  {"tags": ["bg", "network", "editorial"], "style": "editorial", "space": "left", "prompt": {"subject": "a glowing neural network made of layered translucent paper", "color": "pastel blue and warm amber", "composition": "subject on the right"}},
+  {"tags": ["subject", "laptop", "charts", "isometric"], "style": "isometric", "cutout": true, "prompt": {"subject": "an open laptop with bar and line charts on screen, a coffee cup beside it", "composition": "centered, plain light background"}},
+  {"tags": ["bg", "tech", "dark"], "style": "tech", "space": "left", "prompt": {"subject": "flowing data streams and particles in depth", "color": "deep navy, cyan and violet"}},
+  {"tags": ["subject", "books", "study"], "style": "isometric", "cutout": true, "prompt": {"subject": "a neat stack of books with a pencil and sticky notes", "composition": "centered, plain light background"}},
+  {"tags": ["subject", "brain", "circuit"], "style": "editorial", "cutout": true, "prompt": {"subject": "a human brain made of glowing circuit lines and paper layers", "composition": "centered, plain light background"}},
+  {"tags": ["bg", "server", "isometric"], "style": "isometric", "space": "left", "prompt": {"subject": "a tiny data center on a wooden desk, rows of small servers with blue and amber lights", "composition": "subject on the right"}},
+  {"tags": ["subject", "rocket", "launch"], "style": "isometric", "cutout": true, "prompt": {"subject": "a small toy rocket lifting off with soft smoke clouds", "composition": "centered, plain light background"}},
+  {"tags": ["bg", "watercolor", "calm"], "style": "watercolor", "space": "left", "prompt": {"subject": "soft abstract sky with gentle clouds and light", "color": "pale blue, peach and cream"}}
+ ]
+}

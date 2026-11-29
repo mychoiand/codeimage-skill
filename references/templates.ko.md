@@ -45,8 +45,9 @@ data: value(필수, 예 "95.26%") · label(숫자가 뜻하는 것) · kicker ·
 
 ## thumbnail
 
-썸네일·표지·대표 이미지. 큰 제목 + 오른쪽(세로면 아래) 추상 도형. 글자는 상자에 맞춰 자동으로 줄어든다.
-data: title(필수) · highlight(제목 안에서 강조색으로 칠할 부분) · kicker(위 작은 머리글) · subtitle · badge(알약 꼬리표)
-      number(도형 쪽에 크게 놓을 숫자·짧은 말, 예 "95%") · footer(아래 작은 글) · seed(도형 배치, 기본 title)
-      image(도형 대신 넣을 그림: "@샷id"(같은 spec 의 AI 그림) 또는 경로) · image_fit(cover | contain, 기본 cover)
-
+썸네일·표지·대표 이미지. 큰 제목 + 그림(추상 도형, 그림, 또는 누끼 피사체). 글자는 상자에 맞춰 자동으로 줄어든다.
+data: title(필수) · highlight(강조색 부분) · kicker(작은 머리글) · subtitle · badge(알약 꼬리표)
+      layout(split | bold | center | poster, 기본 split) · title_style(plain | shadow | outline | marker, 기본 shadow)
+      image(그림: "@샷id" 또는 경로) · image_fit(cover | contain) · subject(배치 위에 얹는 누끼 PNG: "@샷id" 또는 경로)
+      chips(["글", …] 또는 [{text, sub}] — 토큰 칩) · sticker(기울어진 스티커 글) · number(도형 위 큰 숫자)
+      footer(아래 작은 글) · seed(도형 배치) · grain(질감 0~0.2, 기본 0.05) · glow(은은한 배경 빛, 기본 true)

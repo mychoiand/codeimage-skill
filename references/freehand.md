@@ -33,3 +33,6 @@ CI.run(async () => {                  // runs after all fonts are loaded → cap
 ## Don't
 - Load external CDNs, web fonts or remote images (renders must be identical offline).
 - Imitate real logos or real people.
+
+## Kit (in base.js)
+`CI.grain(opacity)` paper grain · `CI.chip(text, {sub, color})` token chip · `CI.sticker(text, {rotate})` · `CI.bubble(text, {tail})` speech bubble · `CI.arrowSvg(x1, y1, x2, y2, {curve})` curved arrow · `CI.subject(src, {tilt})` cut-out image with shadow · `CI.iso(svg, {x, y, k})` → `.desk .server .laptop .cup .plant .person .box .shadow` isometric parts. Title effects: add `t-shadow` · `t-outline` · `t-marker` to a `.display` element. Full example: `examples/iso_scene.html`.

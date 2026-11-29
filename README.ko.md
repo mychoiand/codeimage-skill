@@ -6,7 +6,8 @@
 
 - **코드 그림**: 장면을 HTML·CSS·SVG 로 그리고 헤드리스 Chrome(playwright-core)으로 PNG 를 찍는다. 썸네일·흐름도·막대 그래프·비교·숫자 카드·인용·목록·추상 배경 8개 템플릿 + 직접 그리기.
 - **무료 AI 그림**: Hugging Face 공개 Space(Krea-2·FLUX.2·MiniMax-H3·Qwen-Image, 익명 무료 GPU, 하루 약 3회). 직접 고르면 AI Horde(자원봉사 GPU, 매우 느림). 계정·키·결제 없음.
-- **합성**: AI 그림을 템플릿에 끼우고 제목·숫자는 코드로 얹는다(무료 모델은 한글을 못 쓴다).
+- **합성**: AI 그림(또는 내 컴퓨터에서 오린 피사체)을 템플릿에 끼우고 제목·숫자는 코드로 얹는다(무료 모델은 한글을 못 쓴다).
+- **품질 도구**: 썸네일 배치 4종, 제목 효과, 토큰 칩, 스티커, 종이 질감, 등각 부품, 프롬프트 감독·모델 자동 선택, 하루 한도를 메우는 그림 창고, 내 컴퓨터 확대, Codex 참조와의 비교 기준 세트.
 
 ## 설치
 
@@ -42,14 +43,17 @@ python3 $K/codeimg.py render examples/demo.json
 | 파일 | 하는 일 |
 | --- | --- |
 | `SKILL.md` · `SKILL.ko.md` | Claude 가 읽는 사용 규칙(영어 원본 · 한국어 번역) |
-| `scripts/codeimg.py` | 명령 진입점: preflight · setup · templates · new · render · gen · sheet |
+| `scripts/codeimg.py` | 명령 진입점: preflight · setup · templates · new · render · gen · sheet · cutout · enhance · bank · bench |
 | `scripts/render.mjs` | HTML → PNG (시스템 Chrome) |
 | `scripts/hf_image.py` | Hugging Face 공개 Space(Gradio API) 호출 |
 | `scripts/horde_image.py` | AI Horde 익명 호출 + 무료 확대 |
-| `scripts/post.py` | 프롬프트 프리셋 · 색 맞춤 후처리 |
+| `scripts/post.py` | 프롬프트 감독(항목별 프롬프트·모델 고르기) · 화풍 프리셋 · 색 맞춤 |
+| `scripts/cutout.py` | 내 컴퓨터 배경 제거(ISNet, onnxruntime) · 확대 + 선명도 |
 | `assets/base.css` · `assets/base.js` | 장면 공통 스타일·도우미(`CI.fit` 글자 맞춤 등) |
 | `assets/templates/*.html` | 8개 템플릿 |
 | `references/` | 템플릿 항목 · 공급자 비교 · 직접 그리기 요령(영어 · `.ko.md` 한국어) |
+| `bench/` | 고정 비교 시험지 + 참조 그림(`codeimg.py bench`) |
+| `examples/` | `demo.json` · `gallery.json` · `iso_scene.html`(등각 부품) · `bank_queue.json`(그림 창고 대기열) |
 | `docs/concepts-and-usage.ko.md` | 개념 · 사용법 · 토큰이 드는 곳 · 구조도 |
 
 ## 점검

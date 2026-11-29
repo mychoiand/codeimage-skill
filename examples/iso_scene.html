@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- Freehand example: an isometric scene built from the CI.iso parts kit (desk · server · laptop · cup · plant · person).
+     Render: codeimg.py render examples/iso_scene.html --size 16:9 --out out/iso_scene.png -->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  #stage { background: radial-gradient(110% 90% at 60% 40%, #f8f5ef 0%, #ece3d6 70%, #e2d6c4 100%); }
+  .ttl { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 8); width: 38%; height: calc(var(--u) * 26); font-size: calc(var(--u) * 9); z-index: 3; }
+  .bub { position: absolute; z-index: 4; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(() => {
+  const { h, s, u, W, H, data } = CI;
+  const st = CI.stage();
+  const svg = CI.svgRoot(W, H);
+  st.append(svg);
+  const iso = CI.iso(svg, { x: W * 0.62, y: H * 0.3, k: u * 4.2 });
+  iso.desk(-1, -1, 13, 10);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) iso.server(0.6 + c * 2.3, 0.6 + r * 2.4, 3 + (c === 1 ? 0.5 : 0));
+  iso.laptop(1.2, 6.4);
+  iso.cup(9.4, 7.2);
+  iso.plant(9.6, 0.4);
+  iso.person(5.4, 8.4);
+  const ttl = h('div', { class: 'ttl display fit t-shadow' }, CI.mark(data.title || '책상 위의 작은 데이터 센터', data.highlight || '데이터 센터'));
+  st.append(ttl);
+  const b = CI.bubble(data.bubble || '서버 6대 · 노트북 1대', { tail: 'right' });
+  b.classList.add('bub');
+  Object.assign(b.style, { left: W * 0.32 + 'px', top: H * 0.62 + 'px' });
+  st.append(b);
+  const arr = CI.svgRoot(W, H, { style: 'position:absolute;inset:0;z-index:4' });
+  arr.append(CI.arrowSvg(W * 0.52, H * 0.66, W * 0.6, H * 0.6, { curve: -0.3 }));
+  st.append(arr);
+  CI.fit(ttl, { max: u * 9, min: u * 4 });
+  CI.grain(0.05);
+});
+</script>
+</body></html>

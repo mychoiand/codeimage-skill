@@ -33,3 +33,6 @@ CI.run(async () => {                  // 글꼴을 모두 불러온 뒤 실행 �
 ## 하지 말 것
 - 외부 CDN·웹 글꼴·원격 그림을 부르지 않는다(렌더는 네트워크 없이 같은 결과가 나와야 한다).
 - 그림 속 사실(로고·실존 인물 얼굴)을 흉내 내지 않는다.
+
+## 부품 (base.js)
+`CI.grain(투명도)` 종이 질감 · `CI.chip(글, {sub, color})` 토큰 칩 · `CI.sticker(글, {rotate})` · `CI.bubble(글, {tail})` 말풍선 · `CI.arrowSvg(x1, y1, x2, y2, {curve})` 곡선 화살표 · `CI.subject(src, {tilt})` 그림자 있는 누끼 그림 · `CI.iso(svg, {x, y, k})` → `.desk .server .laptop .cup .plant .person .box .shadow` 등각 부품. 제목 효과: `.display` 요소에 `t-shadow` · `t-outline` · `t-marker`. 전체 예시: `examples/iso_scene.html`.

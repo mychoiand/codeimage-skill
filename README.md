@@ -6,7 +6,8 @@ A Claude Code / Codex skill for making images **without paying for image generat
 
 - **Code images** — scenes are drawn in HTML · CSS · SVG and captured as PNG by headless Chrome (playwright-core). Eight templates (thumbnail, flow diagram, bar chart, comparison, stat card, quote, list, abstract background) plus a blank scene for freehand drawing.
 - **Free AI images** — public Hugging Face Spaces (Qwen-Image · Krea-2 · FLUX.2 · MiniMax-H3) on free shared GPUs, anonymously (about 3 runs per day). AI Horde (volunteer GPUs, very slow) when chosen explicitly. No account, key or payment.
-- **Composition** — put the AI picture into a template slot and set titles and numbers in code. Free models cannot write Korean (or reliably any) text; code can.
+- **Composition** — put the AI picture (or a locally cut-out subject) into a template and set titles and numbers in code. Free models cannot write Korean (or reliably any) text; code can.
+- **Quality tools** — four thumbnail layouts, title effects, token chips, stickers, paper grain, an isometric parts kit, a prompt director with model routing, an image bank for the small free quota, local upscale, and a benchmark against Codex references.
 
 ## Install
 
@@ -44,16 +45,19 @@ Or just ask Claude: *"make a thumbnail titled …"*, *"turn these four steps int
 | Path | Purpose |
 | --- | --- |
 | `SKILL.md` | Rules Claude reads (kept short) · Korean: `SKILL.ko.md` |
-| `scripts/codeimg.py` | Entry point: preflight · setup · templates · new · render · gen · sheet |
+| `scripts/codeimg.py` | Entry point: preflight · setup · templates · new · render · gen · sheet · cutout · enhance · bank · bench |
 | `scripts/render.mjs` | HTML → PNG with the system Chrome |
 | `scripts/hf_image.py` | Public Hugging Face Spaces (Gradio API) |
 | `scripts/horde_image.py` | AI Horde, anonymous + free 2× upscale |
-| `scripts/post.py` | Prompt style presets · colour grading |
+| `scripts/post.py` | Prompt director (structured prompts, model routing) · style presets · colour grading |
+| `scripts/cutout.py` | Local background removal (ISNet, onnxruntime) · upscale + sharpen |
 | `assets/base.css` · `assets/base.js` | Shared scene styles and helpers (`CI.fit` auto-fits text, etc.) |
 | `assets/templates/*.html` | The eight templates |
 | `references/` | Template fields · provider comparison · freehand drawing tips (each with a `.ko.md` pair) |
 | `docs/concepts-and-usage.md` | Concepts · usage · where tokens are spent · architecture (Korean: `.ko.md`) |
 | `install.sh` | One-line installer |
+| `bench/` | Fixed benchmark set + reference images (`codeimg.py bench`) |
+| `examples/` | `demo.json` · `gallery.json` · `iso_scene.html` (isometric kit) · `bank_queue.json` (image-bank queue) |
 
 ## Check
 
