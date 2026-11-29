@@ -7,6 +7,7 @@ data: title (required) · highlight (part of the title in the accent colour) · 
       image (picture: "@shotId" or a path) · image_fit (cover | contain) · subject (cut-out PNG placed over the layout: "@shotId" or a path)
       chips (["text", …] or [{text, sub}] — token-style chips) · sticker (tilted sticker text) · number (big number on the shapes)
       footer (small text at the bottom) · seed (shape layout) · grain (texture opacity 0–0.2, default 0.05) · glow (soft background, default true)
+      background (GPU shader behind everything: gradient | aurora | silk | nebula | liquid | topo) · texture (paper | linen | concrete | noise | clouds | marble)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -75,8 +76,11 @@ CI.run(async () => {
   const waits = [];
   const loadImg = (img) => waits.push(img.decode().catch(() => CI.warn('image failed to load: ' + img.src)));
 
+  // optional GPU shader background and surface texture (fx.js)
+  if (d.background && !(layout === 'poster' && d.image)) CI.shader(d.background, { seed: d.seed ?? d.title, quiet: layout === 'split' ? 'left' : 'none', k: d.background_k ?? 0.85 });
+  if (d.texture) CI.texture(d.texture, { seed: d.seed });
   // soft background glow
-  if (d.glow !== false && layout !== 'poster') {
+  if (d.glow !== false && layout !== 'poster' && !d.background) {
     const g = CI.svgRoot(W, H, { class: 'glow' });
     g.append(s('defs', {}, s('filter', { id: 'bl', x: '-50%', y: '-50%', width: '200%', height: '200%' }, s('feGaussianBlur', { stdDeviation: Math.max(W, H) * 0.08 }))));
     const r0 = CI.rand((d.seed ?? d.title) + 'g');

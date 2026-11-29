@@ -28,7 +28,9 @@ data: title · kicker · items(필수, 글 또는 {title, note} 목록, 2~8개) 
 ## plate
 
 글자 없는 배경 그림(영상 배경·슬라이드 배경·카드 바탕). AI 배경 생성 대신 쓴다. 같은 seed → 같은 그림.
-data: style(mesh | waves | grid | rings | dots | rays | blocks, 기본 mesh) · seed(숫자·글자)
+data: style — SVG: mesh | waves | grid | rings | dots | rays | blocks(기본 mesh)
+             GPU 셰이더: gradient | aurora | silk | nebula | liquid | topo(aurora·nebula 는 theme mode dark 와 어울림)
+      seed(숫자·글자) · texture(paper | linen | concrete | noise | clouds | marble — 위에 얹는 표면 질감, 선택)
       quiet(left | right | top | bottom | none — 글자를 올릴 쪽을 차분하게, 기본 left) · intensity(0.3~1, 기본 0.8)
 색은 theme 의 bg·accent·accent2·accent3 를 쓴다(theme.mode dark 면 어두운 바탕).
 
@@ -51,3 +53,4 @@ data: title(필수) · highlight(강조색 부분) · kicker(작은 머리글) �
       image(그림: "@샷id" 또는 경로) · image_fit(cover | contain) · subject(배치 위에 얹는 누끼 PNG: "@샷id" 또는 경로)
       chips(["글", …] 또는 [{text, sub}] — 토큰 칩) · sticker(기울어진 스티커 글) · number(도형 위 큰 숫자)
       footer(아래 작은 글) · seed(도형 배치) · grain(질감 0~0.2, 기본 0.05) · glow(은은한 배경 빛, 기본 true)
+      background(맨 뒤 GPU 셰이더: gradient | aurora | silk | nebula | liquid | topo) · texture(paper | linen | concrete | noise | clouds | marble)

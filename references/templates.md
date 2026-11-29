@@ -23,7 +23,9 @@ data: title · kicker · items (required, strings or {title, note}, 2–8) · ca
 
 ## plate
 Text-free background (video, slide or card backdrop). Use instead of AI backgrounds. Same seed → same picture.
-data: style (mesh | waves | grid | rings | dots | rays | blocks, default mesh) · seed (number or text)
+data: style — SVG: mesh | waves | grid | rings | dots | rays | blocks (default mesh)
+             GPU shader: gradient | aurora | silk | nebula | liquid | topo (aurora · nebula look best with theme mode dark)
+      seed (number or text) · texture (paper | linen | concrete | noise | clouds | marble — optional surface on top)
       quiet (left | right | top | bottom | none — calm the side where text goes, default left) · intensity (0.3–1, default 0.8)
 Colours come from the theme's bg · accent · accent2 · accent3 (theme.mode dark gives a dark background).
 
@@ -43,3 +45,4 @@ data: title (required) · highlight (part of the title in the accent colour) · 
       image (picture: "@shotId" or a path) · image_fit (cover | contain) · subject (cut-out PNG placed over the layout: "@shotId" or a path)
       chips (["text", …] or [{text, sub}] — token-style chips) · sticker (tilted sticker text) · number (big number on the shapes)
       footer (small text at the bottom) · seed (shape layout) · grain (texture opacity 0–0.2, default 0.05) · glow (soft background, default true)
+      background (GPU shader behind everything: gradient | aurora | silk | nebula | liquid | topo) · texture (paper | linen | concrete | noise | clouds | marble)

@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · **한국어**
 
+## 2026-11-29 — 코드 우선, HTML/SVG 너머로
+- 기본은 코드로 그리기이고 AI 그림은 선택 사항이 됐다. `render` 는 `--ai` 가 없으면 spec 의 `prompt` 샷을 건너뛴다(이미 있는 파일은 그대로 쓰고 아무것도 부르지 않는다). 없는 그림을 가리키는 `@id` 는 그림 없이 렌더한다.
+- 새 `assets/fx.js`(base.js 가 불러옴): WebGL2 셰이더 배경(`CI.shader`: gradient · aurora · silk · nebula · liquid · topo, 또는 직접 쓴 GLSL), 로컬 설치한 three.js 로 진짜 3D(`CI.three`: 둥근 상자·구·원기둥·외곽선 돌출, 부드러운 그림자, 스튜디오 반사, 광택·금속·발광 재질, `toScreen` 라벨), SVG 필터 질감(`CI.texture`: 종이·린넨·콘크리트·노이즈·구름·대리석), Canvas 효과(`CI.bokeh` · `stars` · `rays` · `spot`), CSS 3D 기기 목업(`CI.mockup`: 브라우저·휴대폰·노트북·카드), 손그림 선(`CI.sketch`).
+- `plate` 에 셰이더 스타일 6종과 `texture`, `thumbnail` 에 `background`(셰이더)와 `texture` 추가.
+- 예시 `three_scene.html`(3D)·`fx_scene.html`(목업 + 손그림). 비교 기준 세트의 배경은 코드로 그린 3D 책상(`bench/background.html`)으로 바꿨다.
+- `setup` 이 three.js 를 설치하고, `preflight` 가 three.js·WebGL 을 점검하며, 셀프 테스트는 13장을 찍는다.
+- 문서를 코드 우선으로 다시 썼다(SKILL·README·개념·직접 그리기 요령). 공급자 문서는 선택 사항으로 표시.
+
 ## 2026-11-29 — 품질 고도화
 - 내 컴퓨터 누끼(`cutout`, onnxruntime 의 ISNet, 한도 없음)와 `enhance`(확대 + 선명도), `setup --cutout`.
 - 썸네일: 배치 `split` · `bold` · `center` · `poster`, 제목 효과(`shadow` · `outline` · `marker`), 누끼 `subject`, 색깔 토큰 `chips`, `sticker`, 은은한 빛·종이 질감.

@@ -1,4 +1,6 @@
-# Free image providers — comparison and tips (researched and measured 2026-11-29)
+# Optional: AI image providers — comparison and tips (researched and measured 2026-11-29)
+
+> codeimage draws in code by default. Use this only when the user asks for an AI picture (`gen`, `render --ai`).
 
 **English** · [한국어](providers.ko.md)
 

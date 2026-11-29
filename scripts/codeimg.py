@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""codeimage — make images without paying for image generation.
-(1) Code images: draw scenes in HTML · CSS · SVG and capture PNGs with headless Chrome.
-(2) Free AI pictures: public Hugging Face Spaces (anonymous free GPU); AI Horde (volunteer GPUs) when chosen.
-Combine them: an AI picture in a template slot, with text set exactly in code.
+"""codeimage — draw images in code.
+Scenes are written in HTML · CSS · SVG and captured as PNG by the local headless Chrome. No external service.
+Optional, only when asked: AI pictures from public Hugging Face Spaces (`gen`, or spec AI shots with `render --ai`),
+which can then sit in a template slot with the text set in code.
 
 Usage
   codeimg.py preflight                              check Node · playwright-core · Chrome · fonts · a real render
   codeimg.py setup                                  install playwright-core + fetch fonts (once)
   codeimg.py templates                              list templates and their data fields
   codeimg.py new <scene.html> [--size 16:9]         blank scene (HTML) for freehand drawing
-  codeimg.py render <spec.json> [--only a,b] [--force]   render a shot list (AI shots first → template/HTML shots)
+  codeimg.py render <spec.json> [--only a,b] [--ai] [--force]   render a shot list (code shots; AI shots only with --ai)
   codeimg.py render <scene.html> [--size 16:9] [--out x.png] [--data '{..}'] [--theme '{..}']
   codeimg.py render --template thumbnail --data '{"title": "…"}' [--size 1:1] [--out x.png]
-  codeimg.py gen "<English scene description>" --out x.png [--size 16:9] [--provider hf|horde|auto] [--model qwen]
+  codeimg.py gen "<English scene description>" --out x.png   (optional AI picture) [--size 16:9] [--provider hf|horde|auto] [--model qwen]
                  [--style editorial] [--space left] [--variants 3] [--seed 7] [--grade '{..}']
   codeimg.py sheet <folder|png…> --out sheet.png    contact sheet for review (many images in one)
   codeimg.py cutout in.png --out subject.png        remove the background locally (transparent PNG)
@@ -214,7 +214,8 @@ def resolve_refs(v, outdir, base=None):
     if isinstance(v, str) and v.startswith("@") and re.fullmatch(r"@[\w.-]+", v):
         p = outdir / f"{v[1:]}.png"
         if not p.exists():
-            print(f"  △ {v}: image not produced yet ({p})")
+            print(f"  - {v}: no image yet (AI shot not run) — rendering without it")
+            return None
         return p.as_uri()
     if isinstance(v, str) and re.search(r"\.(png|jpe?g|webp|svg|gif)$", v, re.I) and not re.match(r"^[a-z]+://", v, re.I):
         p = Path(v).expanduser()
@@ -395,11 +396,18 @@ def cmd_render(a):
         base_theme.update(spec.get("theme", {}))
         only = set(a.only.split(",")) if a.only else None
         shots = [s for s in spec["shots"] if not only or s["id"] in only]
-        # 1) AI pictures (prompt) first, so templates can use them via "@id"
-        ai_fail = []
+        # 1) optional AI pictures (prompt) — only with --ai; an existing file is reused without any call
+        ai_fail, ai_skip = [], []
         for s in shots:
             if "prompt" in s:
                 w, h = parse_size(s.get("size", spec.get("size")))
+                if not getattr(a, "ai", False):
+                    if (outdir / f"{s['id']}.png").exists():
+                        print(f"- {s['id']:<14} AI picture already here, reused (no call)")
+                    else:
+                        ai_skip.append(s["id"])
+                        print(f"- {s['id']:<14} AI shot skipped (code only by default; add --ai to generate)")
+                    continue
                 if not run_ai(s["id"], s, w, h, outdir, a.force):
                     ai_fail.append(s["id"])
         # 2) code scenes (template · html)
@@ -445,9 +453,10 @@ def cmd_render(a):
         jobs.append({"id": sid, "html": str(build), "out": str(out), "width": w, "height": h, "scale": a.scale,
                      "transparent": a.transparent, "out_dir": str(out.parent)})
     ai_fail = locals().get("ai_fail", [])
+    ai_skip = locals().get("ai_skip", [])
     if not jobs:
         if a.target and a.target.endswith(".json"):
-            print(f"\nspec has AI shots only — failed: {', '.join(ai_fail) or 'none'}")
+            print(f"\nspec has AI shots only — failed: {', '.join(ai_fail) or 'none'}" + (f" · skipped (no --ai): {', '.join(ai_skip)}" if ai_skip else ""))
             sys.exit(1 if ai_fail else 0)
         die("nothing to render")
     Path(jobs[0]["out_dir"]).mkdir(parents=True, exist_ok=True)
@@ -455,7 +464,7 @@ def cmd_render(a):
     bad = [r["id"] for r in res if not r["ok"]] + ai_fail
     warn = [r["id"] for r in res if r["ok"] and (r.get("warn") or r.get("errors") or r.get("overflow"))]
     ok_n = sum(1 for r in res if r["ok"])
-    print(f"\nDone {ok_n}/{len(jobs)}" + (f" · AI failed: {', '.join(ai_fail)}" if ai_fail else "") + (f" · warnings: {', '.join(warn)}" if warn else "") +
+    print(f"\nDone {ok_n}/{len(jobs)}" + (f" · AI failed: {', '.join(ai_fail)}" if ai_fail else "") + (f" · AI skipped (no --ai): {', '.join(ai_skip)}" if ai_skip else "") + (f" · warnings: {', '.join(warn)}" if warn else "") +
           " — open the PNGs (or codeimg.py sheet) and check them by eye")
     if bad:
         sys.exit(1)
@@ -583,7 +592,7 @@ def cmd_bench(a):
     out.mkdir(parents=True, exist_ok=True)
     tmp.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
     a2 = argparse.Namespace(target=str(tmp), template=None, data=None, theme=None, size=None, out=None, only=None,
-                            scale=1, transparent=False, force=a.force)
+                            scale=1, transparent=False, force=a.force, ai=False)
     try:
         cmd_render(a2)
     except SystemExit:
@@ -629,6 +638,7 @@ def cmd_preflight(a):
     ver = subprocess.run([n, "--version"], capture_output=True, text=True).stdout.strip() if n else ""
     row("Node 18+", n and ver and int(ver.lstrip("v").split(".")[0]) >= 18, f"{n or 'missing'} {ver}")
     row("playwright-core", (SCRIPTS / "node_modules" / "playwright-core").exists(), "if missing: codeimg.py setup")
+    row("three.js (3D)", (SCRIPTS / "node_modules" / "three" / "build").exists(), "if missing: codeimg.py setup")
     chrome = Path("/Applications/Google Chrome.app").exists() or os.environ.get("CODEIMG_CHROME_PATH") or shutil.which("google-chrome")
     row("Chrome", chrome, os.environ.get("CODEIMG_CHROME_PATH", "system Google Chrome"))
     faces = ensure_fonts(quiet=True)
@@ -643,9 +653,13 @@ def cmd_preflight(a):
         with tempfile.TemporaryDirectory(dir=SKILL) as td:
             out = Path(td) / "t.png"
             build = assemble(TEMPLATES / "stat.html", {"value": "42", "label": "check"}, dict(DEFAULT_THEME), 400, 300, Path(td) / "t.html")
+            gl = assemble(TEMPLATES / "plate.html", {"style": "gradient"}, dict(DEFAULT_THEME), 400, 300, Path(td) / "g.html")
             res = run_jobs([{"id": "test render", "html": str(build), "out": str(out), "width": 400, "height": 300, "scale": 1,
+                             "transparent": False, "out_dir": td},
+                            {"id": "webgl", "html": str(gl), "out": str(Path(td) / "g.png"), "width": 400, "height": 300, "scale": 1,
                              "transparent": False, "out_dir": td}])
             row("Real render", res and res[0]["ok"] and out.exists())
+            row("WebGL (shaders, 3D)", len(res) > 1 and res[1]["ok"] and not res[1].get("warn"), "; ".join(res[1].get("warn", []))[:80] if len(res) > 1 else "")
     print("Ready" if ok else "Fix the missing items and run preflight again")
     sys.exit(0 if ok else 1)
 
@@ -694,9 +708,10 @@ def main():
     p.add_argument("--only")
     p.add_argument("--scale", type=float, default=2)
     p.add_argument("--transparent", action="store_true")
+    p.add_argument("--ai", action="store_true", help="also run the spec's AI shots (public Hugging Face Space); off by default")
     p.add_argument("--force", action="store_true", help="regenerate AI pictures that already exist")
     p.set_defaults(fn=cmd_render)
-    p = sub.add_parser("gen", help="one free AI picture (public Hugging Face Space)")
+    p = sub.add_parser("gen", help="optional: one AI picture (public Hugging Face Space)")
     p.add_argument("prompt")
     p.add_argument("--out", required=True)
     p.add_argument("--provider", default="hf", help="hf (default) | horde (slow) | auto (hf → horde when blocked)")

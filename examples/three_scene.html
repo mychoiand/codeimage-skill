@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- Freehand example: real 3D (three.js, local) — soft "clay" render of a small server room, with a GPU shader
+     background and the Korean title set in HTML on top.
+     Render: codeimg.py render examples/three_scene.html --size 16:9 --out out/three_scene.png -->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+<style>
+  .ttl { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 9); width: 40%; height: calc(var(--u) * 30); font-size: calc(var(--u) * 10); z-index: 6; }
+  .sub { position: absolute; left: calc(var(--u) * 7.2); top: calc(var(--u) * 41); width: 30%; font: 600 calc(var(--u) * 3)/1.45 var(--sans); color: var(--dim); z-index: 6; }
+  .tag { position: absolute; z-index: 7; }
+</style>
+</head><body><div id="stage"></div>
+<script>
+CI.run(async () => {
+  const { h, u, W, H, data } = CI;
+  CI.shader('gradient', { seed: data.seed || 7, quiet: 'left', k: 0.75 });
+  const t = await CI.three(async ({ box, sphere, cyl, torus, mat, toScreen }) => {
+    const accent = 'accent', light = '#f4f1ec', dark = '#2b3140';
+    box(5.2, 0.35, 3.4, { color: light, at: [0.4, 0, 0], radius: 0.12 });                         // floor plate
+    for (let i = 0; i < 3; i++) {                                                                    // three server racks
+      const x = -1.2 + i * 1.35;
+      box(1.05, 2.3 - (i === 1 ? 0 : 0.35), 1.1, { color: dark, at: [x, 0.35, -0.5], radius: 0.1 });
+      for (let k = 0; k < (i === 1 ? 6 : 5); k++)
+        box(0.8, 0.08, 0.04, { color: k % 2 ? 'accent2' : 'accent', emissive: true, glow: 2.2, at: [x, 0.62 + k * 0.32, 0.08], radius: 0.02 });
+    }
+    sphere(0.42, { color: 'accent2', at: [2.3, 0.35, 0.9], clearcoat: 1, rough: 0.2 });              // glossy ball
+    cyl(0.5, 0.5, 0.16, { color: '#f5c542', metal: 0.85, rough: 0.28, at: [1.55, 0.35, 1.0] });         // coins
+    cyl(0.5, 0.5, 0.16, { color: '#f5c542', metal: 0.85, rough: 0.28, at: [1.6, 0.51, 1.05] });
+    torus(0.5, 0.13, { color: accent, at: [2.9, 3.3, 0.9], rot: [75, 0, 25], clearcoat: 1 });          // floating ring
+    cyl(0.28, 0.22, 0.45, { color: '#e07a5f', at: [-1.9, 0.35, 1.0] });                                 // plant pot
+    sphere(0.36, { color: '#4caf7a', at: [-1.9, 0.72, 1.0], rough: 0.6 });                              // plant
+  }, { view: 5.6, target: [0.6, 1.0, 0], fov: 28, pos: [8.5, 7.2, 10.5], key: 2.4, x: W * 0.1 });
+  const tt = h('div', { class: 'ttl display fit t-shadow' }, CI.mark(data.title || '책상 위의 작은 데이터 센터', data.highlight || '데이터 센터'));
+  const sub = h('div', { class: 'sub', text: data.subtitle || '서버 3대 · GPU 연산 · 전력과 냉각까지, 한 장으로 보는 구조' });
+  CI.stage().append(tt, sub);
+  CI.fit(tt, { max: u * 10, min: u * 4.5 });
+  if (t) {                                                                                          // HTML label pinned to a 3D point
+    const [x, y] = t.toScreen(0.15, 2.55, -0.5);
+    const b = CI.bubble(data.bubble || 'GPU 서버', { tail: 'down' });
+    b.classList.add('tag');
+    Object.assign(b.style, { left: x - u * 7 + 'px', top: y - u * 9 + 'px' });
+    CI.stage().append(b);
+  }
+  CI.texture('noise', { opacity: 0.25 });
+});
+</script>
+</body></html>

@@ -2,7 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
 Text-free background (video, slide or card backdrop). Use instead of AI backgrounds. Same seed → same picture.
-data: style (mesh | waves | grid | rings | dots | rays | blocks, default mesh) · seed (number or text)
+data: style — SVG: mesh | waves | grid | rings | dots | rays | blocks (default mesh)
+             GPU shader: gradient | aurora | silk | nebula | liquid | topo (aurora · nebula look best with theme mode dark)
+      seed (number or text) · texture (paper | linen | concrete | noise | clouds | marble — optional surface on top)
       quiet (left | right | top | bottom | none — calm the side where text goes, default left) · intensity (0.3–1, default 0.8)
 Colours come from the theme's bg · accent · accent2 · accent3 (theme.mode dark gives a dark background).
 -->
@@ -24,6 +26,11 @@ CI.run(() => {
   svg.append(defs, s('rect', { width: W, height: H, fill: bg }));
   const style = d.style || 'mesh';
   const M = Math.max(W, H);
+  if (d.texture) CI.texture(d.texture, { seed: d.seed });
+  if (CI.shaders && CI.shaders[style]) {   // GPU shader styles draw the whole plate (quiet side included)
+    CI.shader(style, { seed: d.seed, k, quiet: d.quiet ?? 'left' });
+    return;
+  }
 
   if (style === 'mesh') {
     defs.append(s('filter', { id: 'blur', x: '-50%', y: '-50%', width: '200%', height: '200%' }, s('feGaussianBlur', { stdDeviation: M * 0.07 })));

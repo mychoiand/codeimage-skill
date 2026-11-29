@@ -2,8 +2,9 @@
   "name": "codeimage-scripts",
   "private": true,
   "type": "module",
-  "description": "codeimage 스킬 렌더러 의존성. 시스템 Chrome 을 쓰므로 브라우저를 내려받지 않는다.",
+  "description": "codeimage renderer dependencies. Uses the system Chrome, so no browser is downloaded. three is loaded locally by scenes for real 3D (no network at render time).",
   "dependencies": {
-    "playwright-core": "^1.60.0"
+    "playwright-core": "^1.60.0",
+    "three": "0.169.0"
   }
 }

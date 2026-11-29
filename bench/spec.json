@@ -1,12 +1,72 @@
 {
- "topics": ["1_thumbnail", "2_background", "3_flow", "4_isometric"],
- "about": "Fixed benchmark set (same four topics as the 2026-11-29 comparison). reference/ holds Codex image results (gpt-6.1-sol) for the same topics. Run: codeimg.py bench",
+ "topics": [
+  "1_thumbnail",
+  "2_background",
+  "3_flow",
+  "4_isometric"
+ ],
+ "about": "Fixed benchmark set (same four topics as the 2026-11-29 comparison), all drawn in code. reference/ holds Codex image results (gpt-6.1-sol) for the same topics. Run: codeimg.py bench",
  "size": "16:9",
- "theme": {"mode": "light", "accent": "#2563eb", "accent2": "#f59e0b"},
+ "theme": {
+  "mode": "light",
+  "accent": "#2563eb",
+  "accent2": "#f59e0b"
+ },
  "shots": [
-  {"id": "2_background", "prompt": {"subject": "cozy desk at night with a laptop showing colorful charts, a ceramic mug with steam and a small potted plant", "light": "warm lamp light and cool blue window light", "camera": "35mm, shallow depth of field", "composition": "subject on the right third"}, "style": "photo", "space": "left", "seed": 7},
-  {"id": "1_thumbnail", "template": "thumbnail", "data": {"kicker": "토크나이저 이야기", "title": "토큰은 글자가 아니다", "highlight": "글자", "layout": "bold", "title_style": "marker", "subtitle": "토크나이저가 문장을 숫자로 바꾸는 방법", "chips": ["토큰", "은", "글자", "가", "아니다"], "sticker": "4분 해설"}},
-  {"id": "3_flow", "template": "flow", "data": {"kicker": "DDPM", "title": "한 번에 섞는 계산", "steps": [{"label": "잡음 분산 β", "note": "단계마다 20%"}, {"label": "신호 비율 α", "note": "100% − 20% = 80%"}, {"label": "누적 신호 ᾱ", "note": "80% × 80% = 64%"}, {"label": "한 번에 섞기", "note": "0.8 × 4 + 0.6 × (−2) = 2"}], "active": 3}},
-  {"id": "4_isometric", "html": "iso.html"}
+  {
+   "id": "2_background",
+   "html": "background.html"
+  },
+  {
+   "id": "1_thumbnail",
+   "template": "thumbnail",
+   "data": {
+    "kicker": "토크나이저 이야기",
+    "title": "토큰은 글자가 아니다",
+    "highlight": "글자",
+    "layout": "bold",
+    "title_style": "marker",
+    "subtitle": "토크나이저가 문장을 숫자로 바꾸는 방법",
+    "chips": [
+     "토큰",
+     "은",
+     "글자",
+     "가",
+     "아니다"
+    ],
+    "sticker": "4분 해설"
+   }
+  },
+  {
+   "id": "3_flow",
+   "template": "flow",
+   "data": {
+    "kicker": "DDPM",
+    "title": "한 번에 섞는 계산",
+    "steps": [
+     {
+      "label": "잡음 분산 β",
+      "note": "단계마다 20%"
+     },
+     {
+      "label": "신호 비율 α",
+      "note": "100% − 20% = 80%"
+     },
+     {
+      "label": "누적 신호 ᾱ",
+      "note": "80% × 80% = 64%"
+     },
+     {
+      "label": "한 번에 섞기",
+      "note": "0.8 × 4 + 0.6 × (−2) = 2"
+     }
+    ],
+    "active": 3
+   }
+  },
+  {
+   "id": "4_isometric",
+   "html": "iso.html"
+  }
  ]
 }

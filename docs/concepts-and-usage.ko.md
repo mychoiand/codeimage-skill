@@ -4,58 +4,55 @@
 
 ![구조도](구조도.png)
 
+*(구조도는 3D·셰이더 도우미 이전에 그린 것이다. 보라 = Claude 토큰이 드는 곳, 초록 = 내 컴퓨터에서 도는 것, 주황 = 선택 사항 AI 경로.)*
+
 ## 1. 개념
 
-codeimage 는 **결제 없이** 이미지를 만드는 스킬이다. 그림을 만드는 방법은 셋이다.
+codeimage 는 **코드로 이미지를 그린다**. Claude 가 장면을 코드로 쓰고, 내 컴퓨터의 Chrome 이 그것을 그려 PNG 로 저장한다. 컴퓨터 밖으로 나가는 것이 없다.
 
-| 방법 | 무엇이 그리나 | 잘하는 것 | 못하는 것 |
-| --- | --- | --- | --- |
-| **코드 그림** | 내 컴퓨터의 Chrome 이 HTML·CSS·SVG 를 PNG 로 찍는다 | 정확한 한글, 숫자, 도식, 그래프, 일정한 디자인, 무제한·즉시 | 사진·붓질 같은 질감 |
-| **무료 AI 그림** | Hugging Face 공개 Space(무료 GPU) 또는 AI Horde(자원봉사 GPU) | 사진·일러스트·분위기 | 글자(특히 한글), 숫자, 장수(익명 한도) |
-| **합성** | AI 그림을 템플릿 칸에 끼우고 글자는 코드로 | 둘의 장점을 합친 썸네일·표지 | — |
+| 층 | 브라우저가 하는 일 | 어울리는 것 |
+| --- | --- | --- |
+| **HTML · CSS** | 배치, 정확한 한글 글자, 카드, 칩, CSS 3D 변환 | 제목, 카드, 기기 목업 |
+| **SVG** | 벡터 도형, 등각 그림, 필터(질감·조명), 손그림 선 | 도식, 아이콘, 종이·린넨·대리석 표면 |
+| **Canvas 2D** | 픽셀 효과 | 보케, 별, 빛줄기, 은은한 빛 |
+| **WebGL 셰이더** | GPU 에서 픽셀마다 계산 | 오로라, 실크, 성운, 액체 금속, 그러데이션, 등고선 배경 |
+| **three.js (WebGL 3D)** | 부드러운 그림자·반사·광택/금속/발광 재질의 진짜 3D | 사물, 제품, 작은 세계, 3D 아이콘 |
+| *선택 사항 AI* | 원할 때만 Hugging Face 공개 Space | 실사 인물, 회화풍 그림 |
 
 핵심 원칙
-1. **글자는 항상 코드로.** 무료 모델은 한글을 쓰지 못하고 영문도 틀린다. 그래서 AI 에게는 "글자 없음"을 기본으로 지시하고, 제목·숫자는 템플릿이 얹는다.
-2. **AI 는 고품질 몇 장, 코드는 무제한.** Hugging Face 익명 한도는 하루 약 3회 실행이다. 가장 중요한 그림(표지 그림·배경 하나)에만 쓰고, 나머지 도식·카드는 코드로 만든다.
-3. **같은 입력 → 같은 그림.** 템플릿은 결정적이고, AI 는 seed 를 적어 두면 다시 낼 수 있다.
-4. **결제 0원.** ChatGPT·Codex 이미지(구독), Gemini 이미지(유료), 계정이 필요한 무료 할당은 쓰지 않는다.
+1. **기본은 코드.** 마지막 줄을 뺀 모든 길은 내 컴퓨터에서 돌고, 장수 제한 없이 바로 나오며, 계정이 필요 없다.
+2. **글자는 항상 코드로.** 제목·숫자는 HTML 이라 한글이 정확하다.
+3. **같은 입력 → 같은 그림.** 모든 도우미가 `seed` 를 받는다.
+4. **렌더 중 네트워크 없음.** 글꼴과 three.js 는 처음에 한 번 로컬에 설치한다.
 
 ## 2. 사용법
 
 처음 한 번
 ```bash
 K=~/.claude/skills/codeimage/scripts
-python3 $K/codeimg.py setup        # playwright-core 설치 + 글꼴
-python3 $K/codeimg.py preflight    # Node · Chrome · 글꼴 · 실제 렌더 점검
+python3 $K/codeimg.py setup        # playwright-core·three.js 설치 + 글꼴
+python3 $K/codeimg.py preflight    # Node · Chrome · three.js · 글꼴 · 실제 렌더 · WebGL 점검
 ```
 
 Claude 에게는 그냥 이렇게 말하면 된다
 - "이 영상 썸네일 만들어줘 — 제목 '토큰은 글자가 아니다'"
 - "DDPM 4단계를 흐름도 이미지로"
-- "이 표를 막대 그래프 이미지로(1:1)"
-- "쇼츠 표지 9:16, 배경은 무료 AI 그림으로"
+- "표지용으로 작은 서버실을 3D 일러스트로"
+- "우리 대시보드를 노트북·휴대폰 화면에 넣고 손글씨 메모도"
+- "쇼츠 표지 9:16, 배경은 어두운 오로라로"
 
 직접 쓸 때
 
 | 하고 싶은 것 | 명령 |
 | --- | --- |
 | 템플릿 한 장 | `codeimg.py render --template thumbnail --data '{"title": "…", "highlight": "…"}' --size 16:9 --out thumb.png` |
-| 여러 장(세트) | `codeimg.py render spec.json` (예: `examples/demo.json`) |
-| 무료 AI 그림 | `codeimg.py gen "영어 장면 묘사" --style editorial --space left --out bg.png` |
-| 후보 여러 장 | `codeimg.py gen "…" --variants 2 --out bg.png` (익명 한도 안에서) |
+| 셰이더 배경 | `codeimg.py render --template plate --data '{"style": "aurora"}' --theme '{"mode": "dark"}' --out bg.png` |
+| 여러 장(세트) | `codeimg.py render spec.json` (예: `examples/gallery.json`) |
+| 3D·목업·손그림 장면 | `examples/three_scene.html` 또는 `examples/fx_scene.html` 복사 → 편집 → `codeimg.py render scene.html --out s.png` |
 | 직접 그리기 | `codeimg.py new scene.html` → 편집 → `codeimg.py render scene.html --out s.png` |
 | 검수용 모아 보기 | `codeimg.py sheet out --out out/_sheet.png` |
 | 템플릿 항목 | `codeimg.py templates` |
-
-spec.json 한 장으로 "AI 그림 → 템플릿 합성"
-```json
-{"outdir": "out", "size": "16:9", "theme": {"accent": "#2563eb"},
- "shots": [
-  {"id": "art", "prompt": "a glowing neural network made of paper", "style": "editorial", "model": "qwen", "seed": 7},
-  {"id": "thumb", "template": "thumbnail", "data": {"title": "종이로 접은 신경망", "highlight": "신경망", "image": "@art"}}
- ]}
-```
-AI 샷이 먼저 만들어지고, `"@art"` 가 그 결과 파일로 바뀌어 썸네일 오른쪽 칸에 들어간다. 이미 만든 AI 그림은 다시 만들지 않는다(`--force` 로 다시).
+| 선택 사항 AI 그림 | `codeimg.py gen "영어 장면 묘사" --style photo --out bg.png`, 또는 `render spec.json --ai` |
 
 ## 3. 토큰이 드는 곳
 
@@ -103,14 +100,20 @@ codeimg.py (내 컴퓨터)
 | --- | --- |
 | `scripts/codeimg.py` | 진입점. spec 해석, AI 샷 먼저 → 템플릿 샷, "@id" 해석, 결과 보고 |
 | `scripts/render.mjs` | 작업 목록(JSON)을 받아 Chrome 한 번 띄워 여러 장 촬영. `CI.done` 신호를 기다린 뒤 찍고 경고·오류·넘침을 한 줄 JSON 으로 돌려줌 |
-| `assets/base.js` | `CI.run`(글꼴 선로드 후 실행) · `CI.fit`(글자 상자 맞춤, 이분 탐색) · `CI.rand`(seed 난수) · `CI.h`/`CI.s`(요소 만들기) · 색 섞기 |
+| `assets/base.js` | `CI.run`(글꼴 선로드 후 실행) · `CI.fit`(글자 상자 맞춤, 이분 탐색) · `CI.rand`(seed 난수) · `CI.h`/`CI.s`(요소 만들기) · 색 섞기 · 부품. fx.js 와 로컬 three.js 용 import map 을 불러온다 |
+| `assets/fx.js` | `CI.shader`(WebGL2) · `CI.three`(three.js 3D) · `CI.texture`(SVG 필터) · `CI.bokeh`/`stars`/`rays`(Canvas) · `CI.mockup`(CSS 3D) · `CI.sketch` |
 | `assets/base.css` | 색·글꼴 변수, `--u`(짧은 변의 1%) 단위, 카드·강조 스타일 |
 | `assets/templates/*.html` | 8개 템플릿. 머리 주석이 data 항목 설명(= `codeimg.py templates`) |
-| `scripts/hf_image.py` | 공개 Space 8곳의 입력 순서를 맞춰 호출, 결과 그림 받기, 한도 오류 해석 |
-| `scripts/horde_image.py` | 익명 키(0000000000)로 요청 → 대기 → 결과 받기, RealESRGAN ×2 |
-| `scripts/post.py` | 화풍 프리셋 6종 · 여백 지시 · 부정 프롬프트 · 색 맞춤 |
+| `scripts/hf_image.py`(선택 사항 AI) | 공개 Space 8곳의 입력 순서를 맞춰 호출, 결과 그림 받기, 한도 오류 해석 |
+| `scripts/horde_image.py`(선택 사항 AI) | 익명 키(0000000000)로 요청 → 대기 → 결과 받기, RealESRGAN ×2 |
+| `scripts/post.py`(선택 사항 AI) | 화풍 프리셋 6종 · 여백 지시 · 부정 프롬프트 · 색 맞춤 |
 
-## 5. 한계와 다음 선택지
+## 5. 한계
+
+- 실사 인물이나 붓질 같은 회화풍은 코드로 그리기 어렵다. 그럴 때를 위해 선택 사항 AI 경로가 있다.
+- WebGL 은 컴퓨터 GPU 를 쓴다(소프트웨어로도 되지만 느리다). 무거운 3D 장면은 한 장에 몇 초 걸린다.
+
+선택 사항 AI 에만 해당:
 
 - 익명 Hugging Face 는 하루 약 3회 실행이 한계다. 무료 계정 토큰(결제 정보 없음)을 만들면 하루 GPU 약 5분으로 늘어난다 — 원하면 `HF_TOKEN` 환경 변수나 `~/.config/codeimage/api.config` 의 `Huggingface token:` 줄로 준다.
 - AI Horde 는 장수 제한이 없지만 익명이라 매우 느리고(실측 약 20분) 안전 필터 오탐이 있으며 품질은 SDXL 급이다 — 직접 고를 때만 쓴다.

@@ -4,60 +4,55 @@
 
 ![Architecture](구조도.png)
 
-*(The diagram labels are in Korean. Purple = where Claude tokens are spent, green = runs free on your computer, orange = free external GPUs.)*
+*(The diagram labels are in Korean and predate the 3D/shader helpers. Purple = where Claude tokens are spent, green = runs on your computer, orange = the optional AI path.)*
 
 ## 1. Concepts
 
-codeimage makes images **without paying for image generation**, in three ways.
+codeimage **draws images in code**. Claude writes a scene; the Chrome on your computer draws it and saves a PNG. Nothing leaves the computer.
 
-| Way | Who draws | Good at | Weak at |
-| --- | --- | --- | --- |
-| **Code image** | Chrome on your computer captures HTML · CSS · SVG as PNG | exact Korean, numbers, diagrams, charts, consistent design, unlimited and instant | photo or brush-stroke texture |
-| **Free AI picture** | public Hugging Face Spaces (free GPU) or AI Horde (volunteer GPUs) | photos, illustration, mood | text (especially Korean), numbers, volume (anonymous quota) |
-| **Composition** | AI picture in a template slot, text in code | thumbnails and covers with both strengths | — |
+| Layer | What the browser does | Good for |
+| --- | --- | --- |
+| **HTML · CSS** | layout, exact Korean type, cards, chips, CSS-3D transforms | titles, cards, device mockups |
+| **SVG** | vector shapes, isometric drawings, filters (textures, lighting), sketch lines | diagrams, icons, paper/linen/marble surfaces |
+| **Canvas 2D** | pixel effects | bokeh, stars, light rays, glows |
+| **WebGL shaders** | per-pixel maths on the GPU | aurora, silk, nebula, liquid metal, gradient mesh, contour backgrounds |
+| **three.js (WebGL 3D)** | real 3D with soft shadows, reflections, glossy/metal/emissive materials | objects, products, small worlds, 3D icons |
+| *Optional AI* | a public Hugging Face Space, only when you ask | photo-real people, painted illustration |
 
 Principles
-1. **Text always in code.** Free models cannot write Korean and misspell English, so AI is told "no text" by default and templates set titles and numbers.
-2. **AI for a few hero images, code for everything else.** The anonymous Hugging Face quota is about 3 runs a day — spend it on the most important picture and make diagrams and cards in code.
-3. **Same input → same image.** Templates are deterministic; AI pictures can be reproduced by noting the seed.
-4. **Zero cost.** No ChatGPT/Codex images (subscription), Gemini images (paid) or account-bound free allowances.
+1. **Code by default.** Every route above except the last runs locally, is unlimited and instant, and needs no account.
+2. **Text always in code.** Titles and numbers are HTML, so Korean is exact.
+3. **Same input → same image.** Every helper takes a `seed`.
+4. **No network at render time.** Fonts and three.js are installed locally once.
 
 ## 2. Usage
 
 First time
 ```bash
 K=~/.claude/skills/codeimage/scripts
-python3 $K/codeimg.py setup        # playwright-core + fonts
-python3 $K/codeimg.py preflight    # Node · Chrome · fonts · a real render
+python3 $K/codeimg.py setup        # playwright-core + three.js + fonts
+python3 $K/codeimg.py preflight    # Node · Chrome · three.js · fonts · a real render · WebGL
 ```
 
 Just ask Claude
 - "Make a thumbnail for this video — title '토큰은 글자가 아니다'"
 - "Turn the four DDPM steps into a flow diagram image"
-- "Make this table into a bar chart image (1:1)"
-- "A 9:16 shorts cover with a free AI background"
+- "A 3D illustration of a small server room for the cover"
+- "Show our dashboard on a laptop and a phone, with hand-drawn notes"
+- "A dark aurora background for a 9:16 shorts cover"
 
 Direct commands
 
 | Want | Command |
 | --- | --- |
 | One template image | `codeimg.py render --template thumbnail --data '{"title": "…", "highlight": "…"}' --size 16:9 --out thumb.png` |
-| A set | `codeimg.py render spec.json` (see `examples/demo.json`, `examples/gallery.json`) |
-| Free AI picture | `codeimg.py gen "English scene description" --style editorial --space left --out bg.png` |
-| Several candidates | `codeimg.py gen "…" --variants 2 --out bg.png` (within the anonymous quota) |
+| Shader background | `codeimg.py render --template plate --data '{"style": "aurora"}' --theme '{"mode": "dark"}' --out bg.png` |
+| A set | `codeimg.py render spec.json` (see `examples/gallery.json`) |
+| 3D / mockup / sketch scene | copy `examples/three_scene.html` or `examples/fx_scene.html` → edit → `codeimg.py render scene.html --out s.png` |
 | Freehand | `codeimg.py new scene.html` → edit → `codeimg.py render scene.html --out s.png` |
 | Contact sheet | `codeimg.py sheet out --out out/_sheet.png` |
 | Template fields | `codeimg.py templates` |
-
-"AI picture → template" in one spec
-```json
-{"outdir": "out", "size": "16:9", "theme": {"accent": "#2563eb"},
- "shots": [
-  {"id": "art", "prompt": "a glowing neural network made of paper", "style": "editorial", "model": "qwen", "seed": 7},
-  {"id": "thumb", "template": "thumbnail", "data": {"title": "종이로 접은 신경망", "highlight": "신경망", "image": "@art"}}
- ]}
-```
-AI shots run first, then `"@art"` is replaced by that file and placed in the thumbnail's right column. Existing AI pictures are not regenerated (`--force` to redo).
+| Optional AI picture | `codeimg.py gen "English scene description" --style photo --out bg.png`, or `render spec.json --ai` |
 
 ## 3. Where tokens are spent
 
@@ -99,14 +94,20 @@ codeimg.py (your computer)
 | --- | --- |
 | `scripts/codeimg.py` | Entry point: parses the spec, AI shots first → template shots, resolves "@id", reports |
 | `scripts/render.mjs` | Takes a job list (JSON), launches Chrome once for many shots, waits for `CI.done`, returns warnings/errors/overflow as one JSON line each |
-| `assets/base.js` | `CI.run` (run after fonts load) · `CI.fit` (binary-search text fitting) · `CI.rand` (seeded random) · `CI.h`/`CI.s` (element builders) · colour mixing |
+| `assets/base.js` | `CI.run` (run after fonts load) · `CI.fit` (binary-search text fitting) · `CI.rand` (seeded random) · `CI.h`/`CI.s` (element builders) · colour mixing · kit parts; loads fx.js and an import map for the local three.js |
+| `assets/fx.js` | `CI.shader` (WebGL2) · `CI.three` (three.js 3D) · `CI.texture` (SVG filters) · `CI.bokeh`/`stars`/`rays` (Canvas) · `CI.mockup` (CSS 3D) · `CI.sketch` |
 | `assets/base.css` | Colour and font variables, `--u` unit (1% of the short side), card and accent styles |
 | `assets/templates/*.html` | Eight templates; the header comment documents the data fields (= `codeimg.py templates`) |
-| `scripts/hf_image.py` | Calls eight public Spaces with the right argument order, downloads the result, interprets quota errors |
-| `scripts/horde_image.py` | Anonymous key (0000000000) → wait → fetch, RealESRGAN ×2 |
-| `scripts/post.py` | Six style presets · empty-space phrases · negative prompt · colour grading |
+| `scripts/hf_image.py` (optional AI) | Calls eight public Spaces with the right argument order, downloads the result, interprets quota errors |
+| `scripts/horde_image.py` (optional AI) | Anonymous key (0000000000) → wait → fetch, RealESRGAN ×2 |
+| `scripts/post.py` (optional AI) | Six style presets · empty-space phrases · negative prompt · colour grading |
 
-## 5. Limits and next options
+## 5. Limits
+
+- Code cannot draw photo-real people or painterly brush work; for that the optional AI path exists.
+- WebGL uses the computer's GPU (a software fallback works too, slower). Very heavy 3D scenes take a few seconds each.
+
+Optional AI only:
 
 - Anonymous Hugging Face is limited to about 3 runs a day. A free account token (no payment details) raises it to about 5 GPU minutes a day — provide it via `HF_TOKEN` or a `Huggingface token:` line in `~/.config/codeimage/api.config`.
 - AI Horde is unlimited but very slow anonymously (about 20 min measured), has filter false positives and is SDXL class — only when chosen explicitly.

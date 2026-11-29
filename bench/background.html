@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- Benchmark topic 2 (video background): a cosy desk at night, drawn in code — shader backdrop + three.js desk,
+     text space on the left. Compared with bench/reference/2_background.jpg. -->
+<link rel="stylesheet" href="{{FONTS_CSS}}">
+<link rel="stylesheet" href="{{ASSETS}}/base.css">
+<script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
+<script src="{{ASSETS}}/base.js"></script>
+</head><body class="dark"><div id="stage"></div>
+<script>
+CI.run(async () => {
+  const { W, H, u } = CI;
+  CI.shader('gradient', { seed: 21, quiet: 'left', k: 0.55, colors: { bg: '#121726', c1: '#1e3a8a', c2: '#f59e0b', c3: '#312e81' } });
+  CI.spot(W * 0.78, H * 0.25, W * 0.35, '#f59e0b', 0.28);
+  await CI.three(async ({ box, cyl, sphere, cone, THREE, scene }) => {
+    box(6.4, 0.22, 3.2, { color: '#7a5236', rough: 0.55, at: [0.6, 0, 0], radius: 0.05 });                       // desk top
+    box(2.6, 0.08, 1.7, { color: '#c9ced8', metal: 0.6, rough: 0.3, at: [0.4, 0.22, 0.3], radius: 0.04 });       // laptop base
+    const lid = box(2.6, 1.65, 0.07, { color: '#c9ced8', metal: 0.6, rough: 0.3, at: [0.4, 0.26, -0.55], rot: [-12, 0, 0], radius: 0.04 });
+    const scr = box(2.4, 1.45, 0.02, { color: '#0b1220', emissive: '#1d4ed8', glow: 0.9, at: [0.4, 0.36, -0.5], rot: [-12, 0, 0], radius: 0.01 });
+    for (let i = 0; i < 5; i++)                                                                                   // glowing bars on the screen
+      box(0.22, 0.25 + i * 0.17, 0.02, { color: i % 2 ? '#f59e0b' : '#22d3ee', emissive: true, glow: 1.6, at: [-0.25 + i * 0.32, 0.62, -0.42 - i * 0.0], rot: [-12, 0, 0], radius: 0.01 });
+    cyl(0.32, 0.28, 0.62, { color: '#f4efe6', at: [2.3, 0.22, 0.6], clearcoat: 0.8 });                          // mug
+    cyl(0.29, 0.29, 0.03, { color: '#3b2416', rough: 0.25, at: [2.3, 0.83, 0.6] });
+    cyl(0.32, 0.26, 0.5, { color: '#c2643f', at: [-1.9, 0.22, -0.6] });                                         // plant
+    for (let i = 0; i < 6; i++) cone(0.16, 0.9 + (i % 3) * 0.25, { color: '#3f9b6a', at: [-1.9 + Math.cos(i) * 0.12, 0.62, -0.6 + Math.sin(i) * 0.12], rot: [Math.cos(i * 2) * 18, 0, Math.sin(i * 2) * 18] });
+    const lamp = new THREE.PointLight('#ffb35c', 30, 12, 2); lamp.position.set(3.2, 3.2, 0.5); scene.add(lamp);
+  }, { view: 5.2, fov: 32, target: [0.9, 0.7, 0], pos: [6.5, 4.2, 8.6], key: 0.9, env: 0.45, x: W * 0.12, shadowOpacity: 0.35 });
+  CI.bokeh({ n: 14, area: 'top', opacity: 0.22, seed: 9, colors: ['#f59e0b', '#fde68a', '#60a5fa'] });
+  CI.texture('noise', { opacity: 0.3 });
+});
+</script>
+</body></html>
