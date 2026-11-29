@@ -22,6 +22,16 @@
 | ![목업과 손그림](docs/samples/3_todo_mockup.jpg) **목업 + 손그림** — HTML 로 그린 브라우저·휴대폰 화면, `CI.mockup`, `CI.sketch` 화살표, 종이 질감, 보케 | ![실크 인용](docs/samples/5_silk_quote.jpg) **실크 셰이더 위 인용** — `plate` `silk` → `quote` 의 `shade` |
 | ![리퀴드 썸네일](docs/samples/6_liquid_thumb.jpg) **액체 금속 셰이더** — `thumbnail` · `background: liquid` · 노이즈 질감 | <img src="docs/samples/4_nebula_stat.jpg" width="240" alt="성운 숫자 카드"> **성운 위 9:16 숫자 카드** — `plate` `nebula` → `stat` |
 
+## 움직이는 버전 — 같은 셰이더를 영상으로
+
+셰이더 배경이 시간을 받아서, studio 스킬의 영상 엔진이 움직이는 배경으로 재생하고 3D 장면을 돌린다(`GL.background`, `GL.three` — 같은 코어 `assets/gl-core.js` 라 같은 seed 면 이미지와 영상이 같은 그림).
+
+![움직이는 셰이더 배경 6종](docs/samples/shaders_animated.webp)
+
+![영상 속 진짜 3D](docs/samples/gl_three.webp)
+
+[▶ 41초 데모 영상(MP4, 1280×720)](docs/samples/codeimage_studio_demo.mp4) — 셰이더 6종, three.js 장면, `codeimage` 공급자로 만든 정지 컷까지 모두 코드로 그렸다.
+
 ## 설치
 
 한 줄 설치(내려받기 → 스킬 폴더 연결 → 의존성·글꼴 → 점검):
@@ -77,7 +87,7 @@ python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 
 | `install.sh` · `install.ps1` | 한 줄 설치(macOS·Linux / Windows) |
 | `AGENTS.md` · `GEMINI.md` | Codex·Antigravity·Gemini CLI·Cursor 등 다른 에이전트용 안내 |
 | `docs/handover-agents.ko.md` · `docs/handover-windows.ko.md` | Gemini·ChatGPT(Codex)로 옮기기 · Windows 로 옮기기 |
-| `examples/samples/` · `docs/samples/` | 위 샘플 여섯 장: spec·장면 파일과 JPG 미리보기 |
+| `examples/samples/` · `docs/samples/` | 위 샘플 여섯 장: spec·장면 파일과 JPG 미리보기, 움직이는 미리보기(WebP)와 데모 영상(MP4) |
 | `examples/` | `three_scene.html`(3D) · `fx_scene.html`(목업·손그림) · `iso_scene.html`(SVG 등각) · `gallery.json` · `demo.json`(선택 사항 AI 샷 포함) · `bank_queue.json` |
 | `docs/concepts-and-usage.ko.md` | 개념 · 사용법 · 토큰이 드는 곳 · 구조도 |
 

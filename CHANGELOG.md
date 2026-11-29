@@ -2,6 +2,9 @@
 
 **English** · [한국어](CHANGELOG.ko.md)
 
+## 2026-11-30 — animated previews
+- README: animated WebP of the six shaders and of a 3D scene in video, plus a 41-second demo MP4 (`docs/samples/`), rendered with the studio skill's GL layer.
+
 ## 2026-11-30 — shared GPU core for images and video
 - `assets/gl-core.js` (new, `window.CIGL`): the shader presets and the three.js kit moved out of `fx.js` into one dependency-free file. `CI.shader` / `CI.three` keep their API and now call it; stills are pixel-identical to before (checked on the six samples).
 - Shaders take time (`u_time`, `T` in GLSL, `speed`): gradient blobs drift, aurora curtains sway, silk folds flow, nebula and liquid drift, contours flow. Time 0 = the same still.

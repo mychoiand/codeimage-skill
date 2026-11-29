@@ -22,6 +22,16 @@ All six are drawn in code on this computer — no image model. Reproduce them wi
 | ![Mockup and sketch](docs/samples/3_todo_mockup.jpg) **Mockups + sketch** — browser and phone screens built in HTML, `CI.mockup`, `CI.sketch` arrows, paper texture, bokeh | ![Silk quote](docs/samples/5_silk_quote.jpg) **Quote on a silk shader** — `plate` `silk` → `quote` with `shade` |
 | ![Liquid thumbnail](docs/samples/6_liquid_thumb.jpg) **Liquid-metal shader** — `thumbnail` · `background: liquid` · noise texture | <img src="docs/samples/4_nebula_stat.jpg" width="240" alt="Nebula stat card"> **9:16 stat card on a nebula** — `plate` `nebula` → `stat` |
 
+## Animated — the same shaders in video
+
+The shader backgrounds take time, so the studio skill's video engine plays them as moving backgrounds and spins 3D scenes (`GL.background`, `GL.three` — same core `assets/gl-core.js`, so a seed gives the same picture in an image and in a video).
+
+![Six animated shader backgrounds](docs/samples/shaders_animated.webp)
+
+![Real 3D in video](docs/samples/gl_three.webp)
+
+[▶ 41-second demo video (MP4, 1280×720)](docs/samples/codeimage_studio_demo.mp4) — six shaders, a three.js scene, and still images made with the `codeimage` provider, all drawn in code.
+
 ## Install
 
 One line (download → link into the Claude Code / Codex / Antigravity skill folders → dependencies and fonts → check):
@@ -80,7 +90,7 @@ Or just ask Claude: *"make a thumbnail titled …"*, *"turn these four steps int
 | `AGENTS.md` · `GEMINI.md` | Entry notes for Codex, Antigravity, Gemini CLI, Cursor and other agents |
 | `docs/handover-agents.md` · `docs/handover-windows.md` | Moving to Gemini / ChatGPT (Codex) · moving to Windows (Korean: `.ko.md`) |
 | `bench/` | Fixed benchmark set + reference images (`codeimg.py bench`) |
-| `examples/samples/` · `docs/samples/` | The six sample images above: spec + scenes, and JPG previews |
+| `examples/samples/` · `docs/samples/` | The six sample images above: spec + scenes, and JPG previews; animated previews (WebP) and the demo video (MP4) |
 | `examples/` | `three_scene.html` (3D) · `fx_scene.html` (mockups, sketch) · `iso_scene.html` (SVG isometric) · `gallery.json` · `demo.json` (with an optional AI shot) · `bank_queue.json` |
 
 ## Check
