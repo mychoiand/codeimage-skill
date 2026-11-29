@@ -1,8 +1,8 @@
-// HTML 장면을 PNG 로 찍는다. codeimg.py 가 부른다(직접 써도 된다).
-// 사용법: node render.mjs <jobs.json>
-//   jobs.json = [{ "id", "html": "<절대 경로>", "out": "<png 경로>", "width", "height", "scale": 2, "transparent": false }]
-// 결과: 작업마다 한 줄 JSON {id, ok, out, ms, warn[], errors[], fonts[], overflow}
-// 시스템 Chrome 을 쓴다(브라우저 내려받기 없음). CODEIMG_CHROME_PATH 로 다른 실행 파일을 지정할 수 있다.
+// Capture HTML scenes as PNG. Called by codeimg.py (usable directly too).
+// Usage: node render.mjs <jobs.json>
+//   jobs.json = [{ "id", "html": "<absolute path>", "out": "<png path>", "width", "height", "scale": 2, "transparent": false }]
+// Output: one JSON line per job {id, ok, out, ms, warn[], errors[], fonts[], overflow}
+// Uses the system Chrome (no browser download). Set CODEIMG_CHROME_PATH for another executable.
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +15,7 @@ for (const t of tries) {
   try { browser = await chromium.launch({ headless: true, args: ['--force-color-profile=srgb', '--hide-scrollbars', '--allow-file-access-from-files'], ...t }); break; }
   catch (e) { last = e; }
 }
-if (!browser) { console.error('브라우저를 띄우지 못했다. Google Chrome 을 설치하거나 CODEIMG_CHROME_PATH 를 지정하라.\n' + last); process.exit(2); }
+if (!browser) { console.error('Could not launch a browser. Install Google Chrome or set CODEIMG_CHROME_PATH.\n' + last); process.exit(2); }
 
 for (const j of jobs) {
   const t0 = Date.now();
@@ -26,7 +26,7 @@ for (const j of jobs) {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    page.on('requestfailed', (r) => errors.push('불러오기 실패: ' + r.url()));
+    page.on('requestfailed', (r) => errors.push('failed to load: ' + r.url()));
     await page.goto(pathToFileURL(j.html).href, { waitUntil: 'load' });
     let done = true;
     await page.waitForFunction(() => window.__CI_DONE === true, null, { timeout: 20000 }).catch(() => { done = false; });
@@ -41,7 +41,7 @@ for (const j of jobs) {
       return { warn: window.__CI_WARN || [], fonts,
                overflow: de.scrollWidth > innerWidth + 1 || de.scrollHeight > innerHeight + 1 };
     });
-    if (!done) info.warn.unshift('CI.done() 이 20초 안에 불리지 않아 그 상태로 찍었다');
+    if (!done) info.warn.unshift('CI.done() was not called within 20 s — captured as is');
     await page.screenshot({ path: j.out, clip: { x: 0, y: 0, width: j.width, height: j.height }, omitBackground: !!j.transparent });
     console.log(JSON.stringify({ id: j.id, ok: true, out: j.out, ms: Date.now() - t0, errors, ...info }));
   } catch (e) {

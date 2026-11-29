@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-숫자 하나를 크게(핵심 수치 카드·쇼츠 표지).
-data: value(필수, 예 "95.26%") · label(숫자가 뜻하는 것) · kicker · context(한두 줄 설명) · source(출처, 아래 작게)
-      trend(up | down — 작은 화살표) · image(뒤에 깔 그림 "@샷id"·경로, 어둡게 덮어 글자를 살린다)
+One big number (key figure card, shorts cover).
+data: value (required, e.g. "95.26%") · label (what the number means) · kicker · context (one or two lines) · source (small, at the bottom)
+      trend (up | down — small arrow) · image (background picture "@shotId" · path, darkened so text stays readable)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -35,7 +35,7 @@ CI.run(async () => {
     document.body.classList.add('img');
     const img = h('img', { class: 'bgimg', src: d.image, alt: '' });
     st.append(img, h('div', { class: 'shade' }));
-    await img.decode().catch(() => CI.warn('그림을 못 불렀다: ' + d.image));
+    await img.decode().catch(() => CI.warn('image failed to load: ' + d.image));
   }
   const val = h('div', { class: 'value fit' }, h('span', { text: d.value ?? '—' }));
   if (d.trend === 'up' || d.trend === 'down') {

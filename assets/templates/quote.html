@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-인용·한 문장 강조 카드.
-data: quote(필수) · highlight(강조할 부분) · by(말한 사람·출처) · role(직함·설명) · image(뒤에 깔 그림 "@샷id"·경로)
+Quote / one-sentence emphasis card.
+data: quote (required) · highlight (part to emphasise) · by (speaker · source) · role (title · description) · image (background picture "@shotId" · path)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -31,9 +31,9 @@ CI.run(async () => {
     document.body.classList.add('img');
     const img = h('img', { class: 'bgimg', src: d.image, alt: '' });
     st.append(img, h('div', { class: 'shade' }));
-    await img.decode().catch(() => CI.warn('그림을 못 불렀다: ' + d.image));
+    await img.decode().catch(() => CI.warn('image failed to load: ' + d.image));
   }
-  const q = h('div', { class: 'q fit' }, h('span', {}, CI.mark(d.quote || '인용문', d.highlight)));
+  const q = h('div', { class: 'q fit' }, h('span', {}, CI.mark(d.quote || 'Quote', d.highlight)));
   st.append(h('div', { class: 'wrap' }, h('div', { class: 'mark', text: '“' }), q,
     (d.by || d.role) && h('div', { class: 'by' }, h('div', { class: 'line' }), h('div', {}, d.by && h('div', { class: 'who', text: d.by }), d.role && h('div', { class: 'role', text: d.role })))));
   CI.fit(q, { max: u * 7, min: u * 3 });

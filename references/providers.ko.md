@@ -47,8 +47,8 @@
 
 | 메시지 | 뜻 | 할 일 |
 | --- | --- | --- |
-| `ZeroGPU quota exceeded` / `Space 가 오류만 돌려줬다` | 익명 무료 GPU 한도 | 몇 시간 뒤, 또는 `provider: horde` |
-| `요청 거절 HTTP 4xx/5xx` | Space 가 잠들었거나 바뀜 | 다른 `model`, 잠시 뒤 |
-| `AI Horde: … 취소했다` | 대기열이 너무 김 | `--model real`(가벼운 모델) 또는 나중에 |
-| `안전 필터에 걸려 빈 그림` | Horde 검열 오탐(사람이 없는 그림도 걸린다) | seed·표현을 바꿔 다시, 또는 Hugging Face |
-| `안전 필터에 걸려` | Horde 검열 | 프롬프트에서 사람 신체 묘사 등을 바꾼다 |
+| `ZeroGPU quota exceeded` / `the Space returned an error only` | 익명 무료 GPU 한도 | 몇 시간 뒤, 또는 `provider: horde` |
+| `request rejected HTTP 4xx/5xx` | Space 가 잠들었거나 바뀜 | 다른 `model`, 잠시 뒤 |
+| `AI Horde: not done within … — cancelled` | 대기열이 너무 김 | `--model real`(가벼운 모델) 또는 나중에 |
+| `blank image from the safety filter` | Horde 검열 오탐(사람이 없는 그림도 걸린다) | seed·표현을 바꿔 다시, 또는 Hugging Face |
+| `blank image from the safety filter` | Horde 검열 | 프롬프트에서 사람 신체 묘사 등을 바꾼다 |

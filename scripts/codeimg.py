@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""codeimage — 결제 없이 이미지를 만든다. ① 코드 그림: 장면을 HTML·CSS·SVG 로 그려 헤드리스 Chrome 으로 PNG
-② 무료 AI 그림: Hugging Face 공개 Space(익명 무료 GPU) → 막히면 AI Horde(자원봉사 GPU). 둘을 합쳐 AI 그림 위에 글자를 코드로 얹는다.
+"""codeimage — make images without paying for image generation.
+(1) Code images: draw scenes in HTML · CSS · SVG and capture PNGs with headless Chrome.
+(2) Free AI pictures: public Hugging Face Spaces (anonymous free GPU); AI Horde (volunteer GPUs) when chosen.
+Combine them: an AI picture in a template slot, with text set exactly in code.
 
-사용법
-  codeimg.py preflight                              Node·playwright-core·Chrome·글꼴·실제 렌더 점검
-  codeimg.py setup                                  playwright-core 설치 + 글꼴 확보(처음 한 번)
-  codeimg.py templates                              템플릿 목록과 data 항목
-  codeimg.py new <scene.html> [--size 16:9]         직접 그릴 장면의 빈 틀(HTML)
-  codeimg.py render <spec.json> [--only a,b] [--force]   샷 목록 렌더(AI 샷 먼저 → 템플릿·HTML 샷)
+Usage
+  codeimg.py preflight                              check Node · playwright-core · Chrome · fonts · a real render
+  codeimg.py setup                                  install playwright-core + fetch fonts (once)
+  codeimg.py templates                              list templates and their data fields
+  codeimg.py new <scene.html> [--size 16:9]         blank scene (HTML) for freehand drawing
+  codeimg.py render <spec.json> [--only a,b] [--force]   render a shot list (AI shots first → template/HTML shots)
   codeimg.py render <scene.html> [--size 16:9] [--out x.png] [--data '{..}'] [--theme '{..}']
   codeimg.py render --template thumbnail --data '{"title": "…"}' [--size 1:1] [--out x.png]
-  codeimg.py gen "<영어 장면 묘사>" --out x.png [--size 16:9] [--provider auto|hf|horde] [--model qwen]
+  codeimg.py gen "<English scene description>" --out x.png [--size 16:9] [--provider hf|horde|auto] [--model qwen]
                  [--style editorial] [--space left] [--variants 3] [--seed 7] [--grade '{..}']
-  codeimg.py sheet <폴더|png…> --out sheet.png      검수용 모아 보기(이미지 한 장으로 여러 장 확인)
+  codeimg.py sheet <folder|png…> --out sheet.png    contact sheet for review (many images in one)
 
 spec.json
 {
@@ -24,7 +26,7 @@ spec.json
     {"id": "s03", "html": "scenes/s03.html", "data": {…}, "theme": {"mode": "dark"}, "transparent": true}
   ]
 }
-크기 이름: 16:9(1920×1080) 9:16(1080×1920) 1:1(1080) 4:5(1080×1350) 4:3(1600×1200) og(1200×630) yt(1280×720) a4(1240×1754)
+Size names: 16:9(1920×1080) 9:16(1080×1920) 1:1(1080) 4:5(1080×1350) 4:3(1600×1200) og(1200×630) yt(1280×720) a4(1240×1754)
 """
 import argparse
 import hashlib
@@ -43,7 +45,7 @@ TEMPLATES = ASSETS / "templates"
 SCRIPTS = SKILL / "scripts"
 SIZES = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350), "4:3": (1600, 1200),
          "og": (1200, 630), "yt": (1280, 720), "a4": (1240, 1754)}
-FONT_CACHE = Path(os.environ.get("CODEIMG_FONT_CACHE", Path.home() / ".cache" / "studio" / "fonts"))   # studio 와 같은 캐시
+FONT_CACHE = Path(os.environ.get("CODEIMG_FONT_CACHE", Path.home() / ".cache" / "studio" / "fonts"))   # same cache as the studio skill
 FONTS_CSS = Path.home() / ".cache" / "codeimage" / "fonts.css"
 PRETENDARD_URL = "https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2"
 GOOGLE_CSS = ("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Black+Han+Sans"
@@ -56,7 +58,7 @@ def die(msg, code=1):
     sys.exit(code)
 
 
-# ── 실행 환경 ─────────────────────────────────────────────
+# ── runtime ──────────────────────────────────────────────
 def node_bin():
     for c in (os.environ.get("CODEIMG_NODE"), shutil.which("node"), str(Path.home() / ".local/node/bin/node"),
               "/opt/homebrew/bin/node", "/usr/local/bin/node"):
@@ -72,7 +74,7 @@ def npm_bin():
     return shutil.which("npm")
 
 
-# ── 글꼴: studio 와 같은 공용 캐시를 쓰고 없으면 내려받는다(모두 SIL OFL) ──
+# ── fonts: shared cache with the studio skill, downloaded if missing (all SIL OFL) ──
 def cached(url, suffix):
     FONT_CACHE.mkdir(parents=True, exist_ok=True)
     key = FONT_CACHE / (hashlib.sha1(url.encode()).hexdigest()[:20] + suffix)
@@ -92,7 +94,7 @@ def ensure_fonts(quiet=False):
     if pv:
         faces.append(("Pretendard", "45 920", pv, "woff2" if pv.suffix == ".woff2" else "truetype"))
     else:
-        notes.append("Pretendard 를 못 구함 — 시스템 고딕으로 대체")
+        notes.append("could not get Pretendard — falling back to the system sans-serif")
     css = cached(GOOGLE_CSS, ".css")
     if css:
         for block in re.findall(r"@font-face\s*{(.*?)}", css.read_text(errors="ignore"), re.S):
@@ -105,24 +107,24 @@ def ensure_fonts(quiet=False):
             if f:
                 faces.append((fam.group(1), wt.group(1), f, "truetype"))
             else:
-                notes.append(f"{fam.group(1)} {wt.group(1)} 내려받기 실패")
+                notes.append(f"{fam.group(1)} {wt.group(1)} download failed")
     else:
-        notes.append("Google Fonts(Noto Serif KR·Black Han Sans·Anton·JetBrains Mono) 를 못 구함")
+        notes.append("could not get Google Fonts (Noto Serif KR · Black Han Sans · Anton · JetBrains Mono)")
     FONTS_CSS.parent.mkdir(parents=True, exist_ok=True)
-    lines = ["/* codeimg.py 가 만든다. 글꼴 파일은 공용 캐시를 가리킨다. */"]
+    lines = ["/* written by codeimg.py — font files point at the shared cache */"]
     for fam, wt, path, fmt in faces:
         lines.append(f'@font-face {{ font-family: "{fam}"; src: url("{path.as_uri()}") format("{fmt}"); '
                      f'font-weight: {wt}; font-display: block; }}')
     FONTS_CSS.write_text("\n".join(lines) + "\n")
     if not quiet:
         fams = sorted({f[0] for f in faces})
-        print(f"✓ 글꼴 {len(faces)}개({', '.join(fams)}) → {FONTS_CSS}")
+        print(f"✓ {len(faces)} font faces ({', '.join(fams)}) → {FONTS_CSS}")
         for n in notes:
             print("  △ " + n)
     return faces
 
 
-# ── 장면 HTML 조립 ─────────────────────────────────────────
+# ── scene HTML assembly ─────────────────────────────────
 def parse_size(s):
     if not s:
         return SIZES["16:9"]
@@ -130,7 +132,7 @@ def parse_size(s):
         return SIZES[s]
     m = re.fullmatch(r"(\d+)[x×](\d+)", str(s))
     if not m:
-        die(f"크기 '{s}' 를 모르겠다. {', '.join(SIZES)} 또는 1600x900")
+        die(f"unknown size '{s}' — use {', '.join(SIZES)} or WxH like 1600x900")
     return int(m.group(1)), int(m.group(2))
 
 
@@ -147,8 +149,8 @@ def assemble(src_html: Path, data, theme, w, h, build: Path):
     for k, v in rep.items():
         text = text.replace(k, v)
     if "base.js" not in text:
-        print(f"  △ {src_html.name}: base.js 를 불러오지 않는다(codeimg.py new 로 만든 틀을 쓰면 크기·색·CI.run 이 맞춰진다)")
-    # 직접 그린 장면이 상대 경로로 그림을 부르면 원래 폴더 기준이 되도록 <base> 를 넣는다
+        print(f"  △ {src_html.name}: does not load base.js (start from `codeimg.py new` to get size, theme and CI.run)")
+    # add <base> so relative image paths in a freehand scene resolve against its own folder
     if "<base " not in text and "<head>" in text:
         text = text.replace("<head>", f'<head>\n<base href="{src_html.parent.as_uri()}/">', 1)
     build.parent.mkdir(parents=True, exist_ok=True)
@@ -161,13 +163,13 @@ def template_info(p: Path):
     return m.group(1).strip() if m else ""
 
 
-# ── 렌더 ───────────────────────────────────────────────────
+# ── render ──────────────────────────────────────────────
 def run_jobs(jobs):
     node = node_bin()
     if not node:
-        die("node 를 찾지 못했다. Node 18+ 를 설치하거나 CODEIMG_NODE 로 지정하라")
+        die("node not found — install Node 18+ or set CODEIMG_NODE")
     if not (SCRIPTS / "node_modules" / "playwright-core").exists():
-        die("playwright-core 가 없다. 먼저: codeimg.py setup")
+        die("playwright-core missing — run: codeimg.py setup")
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, dir=jobs[0]["out_dir"]) as f:
         json.dump([{k: v for k, v in j.items() if k != "out_dir"} for j in jobs], f, ensure_ascii=False)
         jf = f.name
@@ -186,29 +188,29 @@ def run_jobs(jobs):
         for e in r.get("errors", [])[:5]:
             print(f"    ✗ {e[:300]}")
         if r.get("overflow"):
-            print("    △ 내용이 화면 밖으로 넘친다(스크롤 크기 > 화면)")
+            print("    △ content overflows the canvas (scroll size > viewport)")
     err = p.stderr.read()
     p.wait()
     os.unlink(jf)
     if p.returncode not in (0, None) and not results:
-        die(err.strip() or "렌더 실패")
+        die(err.strip() or "render failed")
     return results
 
 
 def resolve_refs(v, outdir, base=None):
-    """data 안의 그림 참조를 브라우저가 읽을 파일 주소로 바꾼다.
-    "@샷id" → 같은 spec 의 그 샷 결과 PNG · 상대 경로(./ ../ 또는 그림 확장자) → spec 폴더 기준 절대 경로."""
+    """Turn image references in data into file URLs the browser can load.
+    "@shotId" → that shot's PNG in the same spec · relative paths (image extensions) → absolute, relative to the spec folder."""
     if isinstance(v, str) and v.startswith("@") and re.fullmatch(r"@[\w.-]+", v):
         p = outdir / f"{v[1:]}.png"
         if not p.exists():
-            print(f"  △ {v}: 결과 그림이 아직 없다({p})")
+            print(f"  △ {v}: image not produced yet ({p})")
         return p.as_uri()
     if isinstance(v, str) and re.search(r"\.(png|jpe?g|webp|svg|gif)$", v, re.I) and not re.match(r"^[a-z]+://", v, re.I):
         p = Path(v).expanduser()
         if not p.is_absolute():
             p = ((base or Path.cwd()) / p).resolve()
         if not p.exists():
-            print(f"  △ 그림 파일이 없다: {p}")
+            print(f"  △ image file not found: {p}")
         return p.as_uri()
     if isinstance(v, dict):
         return {k: resolve_refs(x, outdir, base) for k, x in v.items()}
@@ -218,21 +220,21 @@ def resolve_refs(v, outdir, base=None):
 
 
 def run_ai(sid, s, w, h, outdir, force):
-    """무료 AI 그림. provider: hf(Hugging Face 공개 Space, 기본) | horde(AI Horde, 느림) | auto(hf → 막히면 horde).
-    결제·계정이 필요한 공급자는 없다. 이미 있으면 건너뛴다.
-    s: prompt · style(post.STYLES) · space(left·right·top·bottom·center) · text(그림 속 글자 허용, 기본 false)
-       model · horde_model · seed · negative · variants(후보 장수, 기본 1) · grade(색 맞춤) · fit(cover | none) · upscale(horde)"""
+    """Free AI picture. provider: hf (public Hugging Face Space, default) | horde (AI Horde, slow) | auto (hf → horde when blocked).
+    No provider needs payment or an account. Existing files are skipped.
+    s: prompt · style (post.STYLES) · space (left·right·top·bottom·center) · text (allow text in the picture, default false)
+       model · horde_model · seed · negative · variants (candidates, default 1) · grade (colour match) · fit (cover | none) · upscale (horde)"""
     import hf_image
     import horde_image
     import post
     out = outdir / f"{sid}.png"
     if out.exists() and not force:
-        print(f"- {sid:<14} 이미 있음(다시 만들려면 --force)  {out}")
+        print(f"- {sid:<14} exists (use --force to redo)  {out}")
         return True
     prov = s.get("provider", "hf")
     order = {"hf": ["hf"], "horde": ["horde"], "auto": ["hf", "horde"]}.get(prov)
     if not order:
-        print(f"✗ {sid:<14} 모르는 provider '{prov}' — hf | horde | auto")
+        print(f"✗ {sid:<14} unknown provider '{prov}' — hf | horde | auto")
         return False
     prompt = post.build_prompt(s["prompt"], s.get("style", "editorial"), s.get("space"), s.get("text", False))
     negative = s.get("negative") or (None if s.get("text") else post.NEGATIVE)
@@ -260,13 +262,13 @@ def run_ai(sid, s, w, h, outdir, force):
             except Exception as e:
                 errs.append(str(e))
                 if p != order[-1]:
-                    print(f"  △ {target.stem}: {p} 실패 → 다음 공급자로 ({str(e)[:120]})")
+                    print(f"  △ {target.stem}: {p} failed → trying the next provider ({str(e)[:120]})")
         else:
             print(f"✗ {target.stem:<14} " + " / ".join(errs)[:400])
             if prov == "hf":
-                print("    → 무료 한도면 몇 시간 뒤 다시, 또는 코드 배경(template plate)으로 대신하거나 --provider horde(느림: 익명 대기 수 분~20분+)")
+                print("    → if the free quota is used up: retry in a few hours, use a code background (template plate), or --provider horde (slow: minutes to 20+ min anonymously)")
     if n > 1 and made:
-        print(f"  → 후보 {len(made)}장: 모아 보기(codeimg.py sheet)로 비교해 가장 좋은 것을 {sid}.png 로 둔다")
+        print(f"  → {len(made)} candidates: compare them with codeimg.py sheet and keep the best as {sid}.png")
     return bool(made) and out.exists()
 
 
@@ -279,7 +281,7 @@ def cmd_gen(a):
                            "grade": json.loads(a.grade) if a.grade else None, "fit": "none" if a.keep else "cover"},
                 w, h, out.parent, True)
     if ok:
-        print("결과를 열어 눈으로 확인할 것(손가락·이상한 물체·글자처럼 보이는 얼룩). --seed 로 같은 결과를 다시 낼 수 있다")
+        print("Open the result and check it by eye (fingers, odd objects, text-like smudges). --seed reproduces the same picture")
     sys.exit(0 if ok else 1)
 
 
@@ -295,14 +297,14 @@ def cmd_render(a):
         base_theme.update(spec.get("theme", {}))
         only = set(a.only.split(",")) if a.only else None
         shots = [s for s in spec["shots"] if not only or s["id"] in only]
-        # 1) AI 그림(prompt)을 먼저 만든다 — 템플릿이 "@id" 로 끼워 쓸 수 있게
+        # 1) AI pictures (prompt) first, so templates can use them via "@id"
         ai_fail = []
         for s in shots:
             if "prompt" in s:
                 w, h = parse_size(s.get("size", spec.get("size")))
                 if not run_ai(s["id"], s, w, h, outdir, a.force):
                     ai_fail.append(s["id"])
-        # 2) 코드 장면(template·html)
+        # 2) code scenes (template · html)
         for s in shots:
             if "prompt" in s:
                 continue
@@ -313,11 +315,11 @@ def cmd_render(a):
             if "template" in s:
                 src = TEMPLATES / f"{s['template']}.html"
                 if not src.exists():
-                    die(f"{s['id']}: 템플릿 '{s['template']}' 가 없다(codeimg.py templates)")
+                    die(f"{s['id']}: no template '{s['template']}' (see codeimg.py templates)")
             else:
                 src = (sp.parent / s["html"]).resolve()
                 if not src.exists():
-                    die(f"{s['id']}: {src} 가 없다")
+                    die(f"{s['id']}: {src} not found")
             build = assemble(src, resolve_refs(s.get("data", {}), outdir, sp.parent), theme, w, h, outdir / ".build" / f"{s['id']}.html")
             jobs.append({"id": s["id"], "html": str(build), "out": str(outdir / f"{s['id']}.png"), "width": w, "height": h,
                          "scale": s.get("scale", spec.get("scale", a.scale)), "transparent": bool(s.get("transparent")),
@@ -326,15 +328,15 @@ def cmd_render(a):
         if a.template:
             src = TEMPLATES / f"{a.template}.html"
             if not src.exists():
-                die(f"템플릿 '{a.template}' 가 없다(codeimg.py templates)")
+                die(f"no template '{a.template}' (see codeimg.py templates)")
             sid = a.template
         elif a.target:
             src = Path(a.target).resolve()
             if not src.exists():
-                die(f"{src} 가 없다")
+                die(f"{src} not found")
             sid = src.stem
         else:
-            die("spec.json, 장면 HTML, 또는 --template 중 하나가 필요하다")
+            die("give a spec.json, a scene HTML, or --template")
         w, h = parse_size(a.size)
         theme = {**base_theme, **(json.loads(a.theme) if a.theme else {})}
         if a.transparent:
@@ -347,33 +349,33 @@ def cmd_render(a):
     ai_fail = locals().get("ai_fail", [])
     if not jobs:
         if a.target and a.target.endswith(".json"):
-            print(f"\nAI 그림만 있는 spec — 실패 {', '.join(ai_fail) or '없음'}")
+            print(f"\nspec has AI shots only — failed: {', '.join(ai_fail) or 'none'}")
             sys.exit(1 if ai_fail else 0)
-        die("렌더할 샷이 없다")
+        die("nothing to render")
     Path(jobs[0]["out_dir"]).mkdir(parents=True, exist_ok=True)
     res = run_jobs(jobs)
     bad = [r["id"] for r in res if not r["ok"]] + ai_fail
     warn = [r["id"] for r in res if r["ok"] and (r.get("warn") or r.get("errors") or r.get("overflow"))]
     ok_n = sum(1 for r in res if r["ok"])
-    print(f"\n완료 {ok_n}/{len(jobs)}" + (f" · AI 실패 {', '.join(ai_fail)}" if ai_fail else "") + (f" · 경고 {', '.join(warn)}" if warn else "") +
-          " — 결과 PNG 를 열어(또는 codeimg.py sheet) 눈으로 확인할 것")
+    print(f"\nDone {ok_n}/{len(jobs)}" + (f" · AI failed: {', '.join(ai_fail)}" if ai_fail else "") + (f" · warnings: {', '.join(warn)}" if warn else "") +
+          " — open the PNGs (or codeimg.py sheet) and check them by eye")
     if bad:
         sys.exit(1)
 
 
 SCAFFOLD = """<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<!-- codeimage 장면. codeimg.py render 가 {{…}} 를 채운다. 크기 단위 var(--u) = 짧은 변의 1%. -->
+<!-- codeimage scene. codeimg.py render fills in {{…}}. Size unit var(--u) = 1% of the short side. -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
 <script>window.__CI_DATA = {{DATA}}; window.__CI_THEME = {{THEME}}; window.__CI_W = {{W}}; window.__CI_H = {{H}};</script>
 <script src="{{ASSETS}}/base.js"></script>
 <style>
-  /* 이 장면만의 스타일 */
+  /* styles for this scene */
   .title { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 8); width: 60%; height: calc(var(--u) * 30); font-size: calc(var(--u) * 9); }
 </style>
 </head><body><div id="stage">
-  <!-- 정적인 요소는 여기에 직접 쓴다. 배경 도형은 SVG 로. -->
+  <!-- static elements go here; background shapes in SVG -->
   <svg class="fill" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <circle cx="88" cy="20" r="34" fill="var(--accent)" opacity=".12"></circle>
   </svg>
@@ -383,7 +385,7 @@ SCAFFOLD = """<!doctype html>
 CI.run(() => {
   const { data, h, s, u } = CI;
   const t = document.getElementById('title');
-  t.append(...CI.mark(data.title || '장면 제목', data.highlight));
+  t.append(...CI.mark(data.title || 'Scene title', data.highlight));
   CI.fit(t, { max: u * 9, min: u * 3.5 });
 });
 </script>
@@ -394,11 +396,11 @@ CI.run(() => {
 def cmd_new(a):
     p = Path(a.path)
     if p.exists() and not a.force:
-        die(f"{p} 가 이미 있다(--force 로 덮어쓰기)")
+        die(f"{p} exists (use --force to overwrite)")
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(SCAFFOLD, encoding="utf-8")
     w, h = parse_size(a.size)
-    print(f"✓ {p} — 장면을 고친 뒤: codeimg.py render {p} --size {a.size or '16:9'}   ({w}×{h})")
+    print(f"✓ {p} — edit the scene, then: codeimg.py render {p} --size {a.size or '16:9'}   ({w}×{h})")
 
 
 def cmd_templates(a):
@@ -415,14 +417,14 @@ def cmd_sheet(a):
         files += sorted(t.glob("*.png")) if t.is_dir() else [t]
     files = [f for f in files if f.resolve() != Path(a.out).resolve()]
     if not files:
-        die("모을 PNG 가 없다")
+        die("no PNGs to collect")
     cols = a.cols or min(4, len(files))
     cw = a.width
     thumbs = []
     for f in files:
         im = Image.open(f).convert("RGBA")
         bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
-        for y in range(0, im.size[1], 24):                       # 투명 PNG 는 체크무늬 위에
+        for y in range(0, im.size[1], 24):                       # transparent PNGs on a checkerboard
             for x in range(0, im.size[0], 24):
                 if (x // 24 + y // 24) % 2:
                     bg.paste((228, 228, 228, 255), (x, y, x + 24, y + 24))
@@ -452,19 +454,19 @@ def cmd_sheet(a):
         y += max(t[1].size[1] for t in r) + lab + pad
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     sheet.save(a.out)
-    print(f"✓ {a.out} ({len(files)}장)")
+    print(f"✓ {a.out} ({len(files)} images)")
 
 
 def cmd_setup(a):
     npm = npm_bin()
     if not npm:
-        die("npm 을 찾지 못했다(Node 18+ 설치 필요)")
+        die("npm not found (install Node 18+)")
     env = dict(os.environ, PATH=str(Path(npm).parent) + os.pathsep + os.environ.get("PATH", ""))
     r = subprocess.run([npm, "install", "--no-audit", "--no-fund"], cwd=SCRIPTS, env=env)
     if r.returncode:
-        die("npm install 실패")
+        die("npm install failed")
     ensure_fonts()
-    print("✓ 준비 끝 — codeimg.py preflight 로 확인")
+    print("✓ Ready — verify with: codeimg.py preflight")
 
 
 def cmd_preflight(a):
@@ -476,26 +478,26 @@ def cmd_preflight(a):
         print(f"  {'✓' if good else '✗'} {name:<22} {note}")
     n = node_bin()
     ver = subprocess.run([n, "--version"], capture_output=True, text=True).stdout.strip() if n else ""
-    row("Node 18+", n and ver and int(ver.lstrip("v").split(".")[0]) >= 18, f"{n or '없음'} {ver}")
-    row("playwright-core", (SCRIPTS / "node_modules" / "playwright-core").exists(), "없으면 codeimg.py setup")
+    row("Node 18+", n and ver and int(ver.lstrip("v").split(".")[0]) >= 18, f"{n or 'missing'} {ver}")
+    row("playwright-core", (SCRIPTS / "node_modules" / "playwright-core").exists(), "if missing: codeimg.py setup")
     chrome = Path("/Applications/Google Chrome.app").exists() or os.environ.get("CODEIMG_CHROME_PATH") or shutil.which("google-chrome")
-    row("Chrome", chrome, os.environ.get("CODEIMG_CHROME_PATH", "시스템 Google Chrome"))
+    row("Chrome", chrome, os.environ.get("CODEIMG_CHROME_PATH", "system Google Chrome"))
     faces = ensure_fonts(quiet=True)
     fams = sorted({f[0] for f in faces})
-    row("글꼴", "Pretendard" in fams, ", ".join(fams) or "없음")
+    row("Fonts", "Pretendard" in fams, ", ".join(fams) or "missing")
     try:
         import PIL  # noqa: F401
-        row("Pillow(모아 보기)", True)
+        row("Pillow (sheets)", True)
     except ImportError:
-        row("Pillow(모아 보기)", False, "pip install pillow")
+        row("Pillow (sheets)", False, "pip install pillow")
     if ok and (SCRIPTS / "node_modules" / "playwright-core").exists():
         with tempfile.TemporaryDirectory(dir=SKILL) as td:
             out = Path(td) / "t.png"
-            build = assemble(TEMPLATES / "stat.html", {"value": "42", "label": "점검"}, dict(DEFAULT_THEME), 400, 300, Path(td) / "t.html")
-            res = run_jobs([{"id": "점검 렌더", "html": str(build), "out": str(out), "width": 400, "height": 300, "scale": 1,
+            build = assemble(TEMPLATES / "stat.html", {"value": "42", "label": "check"}, dict(DEFAULT_THEME), 400, 300, Path(td) / "t.html")
+            res = run_jobs([{"id": "test render", "html": str(build), "out": str(out), "width": 400, "height": 300, "scale": 1,
                              "transparent": False, "out_dir": td}])
-            row("실제 렌더", res and res[0]["ok"] and out.exists())
-    print("준비됨" if ok else "부족한 것을 채운 뒤 다시 점검")
+            row("Real render", res and res[0]["ok"] and out.exists())
+    print("Ready" if ok else "Fix the missing items and run preflight again")
     sys.exit(0 if ok else 1)
 
 
@@ -520,22 +522,22 @@ def main():
     p.add_argument("--only")
     p.add_argument("--scale", type=float, default=2)
     p.add_argument("--transparent", action="store_true")
-    p.add_argument("--force", action="store_true", help="이미 있는 AI 그림도 다시 만든다")
+    p.add_argument("--force", action="store_true", help="regenerate AI pictures that already exist")
     p.set_defaults(fn=cmd_render)
-    p = sub.add_parser("gen", help="무료 AI 그림 한 장(Hugging Face 공개 Space)")
+    p = sub.add_parser("gen", help="one free AI picture (public Hugging Face Space)")
     p.add_argument("prompt")
     p.add_argument("--out", required=True)
-    p.add_argument("--provider", default="hf", help="hf(기본) | horde(느림) | auto(hf → 막히면 horde)")
+    p.add_argument("--provider", default="hf", help="hf (default) | horde (slow) | auto (hf → horde when blocked)")
     p.add_argument("--model", help="hf: krea2 | flux2-klein | flux2 | minimax | qwen | qwen-fast | krea | flux · horde: illust | photo | real | flux")
     p.add_argument("--size", default="16:9")
     p.add_argument("--seed", type=int)
     p.add_argument("--negative")
-    p.add_argument("--keep", action="store_true", help="요청 크기로 자르지 않고 받은 그대로 둔다")
+    p.add_argument("--keep", action="store_true", help="keep the returned image as is (no crop to the requested size)")
     p.add_argument("--style", default="editorial", help="editorial | isometric | flat | photo | watercolor | tech | none")
-    p.add_argument("--space", help="글자 자리로 비울 쪽: left | right | top | bottom | center")
-    p.add_argument("--text", action="store_true", help="그림 속 글자를 허용(기본은 글자 없음 — 글자는 템플릿으로)")
-    p.add_argument("--variants", type=int, default=1, help="후보 장수(이름_v2, _v3 …)")
-    p.add_argument("--grade", help='색 맞춤 JSON, 예 \'{"tint": "#2563eb", "amount": 0.1, "vignette": 0.2}\'')
+    p.add_argument("--space", help="side to leave empty for text: left | right | top | bottom | center")
+    p.add_argument("--text", action="store_true", help="allow text in the picture (default: no text — set text with templates)")
+    p.add_argument("--variants", type=int, default=1, help="number of candidates (name_v2, _v3 …)")
+    p.add_argument("--grade", help='colour match JSON, e.g. \'{"tint": "#2563eb", "amount": 0.1, "vignette": 0.2}\'')
     p.set_defaults(fn=cmd_gen)
     p = sub.add_parser("sheet")
     p.add_argument("items", nargs="+")

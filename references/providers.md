@@ -47,7 +47,7 @@ Researched and excluded
 
 | Message | Meaning | Action |
 | --- | --- | --- |
-| `ZeroGPU quota exceeded` / `Space 가 오류만 돌려줬다` | anonymous free GPU quota | retry hours later, or `provider: horde`, or a code background |
-| `요청 거절 HTTP 4xx/5xx` | Space asleep or changed | another `model`, later |
-| `AI Horde: … 취소했다` | queue too long | `--model real` (lighter) or later |
-| `안전 필터에 걸려 빈 그림` | Horde censorship false positive | change seed/wording, or Hugging Face |
+| `ZeroGPU quota exceeded` / `the Space returned an error only` | anonymous free GPU quota | retry hours later, or `provider: horde`, or a code background |
+| `request rejected HTTP 4xx/5xx` | Space asleep or changed | another `model`, later |
+| `AI Horde: not done within … — cancelled` | queue too long | `--model real` (lighter) or later |
+| `blank image from the safety filter` | Horde censorship false positive | change seed/wording, or Hugging Face |

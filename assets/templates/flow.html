@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-흐름도: 단계 2~6개를 화살표로 잇는다(가로 화면은 왼→오, 세로 화면은 위→아래).
-data: title · kicker · steps(필수, [{label, note}] — label 12자 안팎, note 24자 안팎) · caption(아래 설명) · active(강조할 단계 번호, 1부터)
+Flow diagram: 2–6 steps joined by arrows (left→right on wide screens, top→bottom on tall ones).
+data: title · kicker · steps (required, [{label, note}] — label ~12 chars, note ~24 chars) · caption · active (step to emphasise, 1-based)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -35,7 +35,7 @@ data: title · kicker · steps(필수, [{label, note}] — label 12자 안팎, n
 CI.run(() => {
   const { data: d, h, s, u } = CI;
   const steps = (d.steps || []).slice(0, 6);
-  if (steps.length < 2) CI.warn('steps 는 2개 이상');
+  if (steps.length < 2) CI.warn('steps: use 2 or more');
   const row = h('div', { class: 'row' });
   steps.forEach((st, i) => {
     if (i) row.append(CI.svgRoot(24, 24, { class: 'arrow' }).appendChild(s('path', { d: 'M5 12h12M12 6l6 6-6 6', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })).parentNode);

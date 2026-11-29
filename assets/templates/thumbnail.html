@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-썸네일·표지·대표 이미지. 큰 제목 + 오른쪽(세로면 아래) 추상 도형. 글자는 상자에 맞춰 자동으로 줄어든다.
-data: title(필수) · highlight(제목 안에서 강조색으로 칠할 부분) · kicker(위 작은 머리글) · subtitle · badge(알약 꼬리표)
-      number(도형 쪽에 크게 놓을 숫자·짧은 말, 예 "95%") · footer(아래 작은 글) · seed(도형 배치, 기본 title)
-      image(도형 대신 넣을 그림: "@샷id"(같은 spec 의 AI 그림) 또는 경로) · image_fit(cover | contain, 기본 cover)
+Thumbnail · cover · hero image. Big title + abstract shapes on the right (below on tall screens). Text auto-fits its box.
+data: title (required) · highlight (part of the title in the accent colour) · kicker (small header) · subtitle · badge (pill label)
+      number (big number or short word on the shapes, e.g. "95%") · footer (small text at the bottom) · seed (shape layout, default title)
+      image (picture instead of shapes: "@shotId" (an AI shot in the same spec) or a path) · image_fit (cover | contain, default cover)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -44,7 +44,7 @@ CI.run(async () => {
   const { data: d, h, s, u, W, H } = CI;
   const stage = CI.stage();
   const accent = CI.css('--accent'), accent2 = CI.css('--accent2'), fg = CI.css('--fg'), bg = CI.css('--bg'), line = CI.css('--line');
-  const titleSpan = h('span', {}, CI.mark(d.title || '제목', d.highlight));
+  const titleSpan = h('span', {}, CI.mark(d.title || 'Title', d.highlight));
   const title = h('div', { class: 'title display fit' }, titleSpan);
   const text = h('div', { class: 'text' },
     d.kicker && h('div', { class: 'kicker', text: d.kicker }),
@@ -60,9 +60,9 @@ CI.run(async () => {
     const img = h('img', { src: d.image, alt: '' });
     if (d.image_fit === 'contain') img.style.objectFit = 'contain';
     art.append(h('div', { class: 'pic' }, img));
-    await img.decode().catch(() => CI.warn('그림을 못 불렀다: ' + d.image));
+    await img.decode().catch(() => CI.warn('image failed to load: ' + d.image));
   } else {
-  // 추상 도형(같은 seed → 같은 그림)
+  // abstract shapes (same seed → same picture)
   const r = CI.rand(d.seed ?? d.title);
   const svg = CI.svgRoot(aw, ah);
   const cx = aw * (0.5 + (r() - 0.5) * 0.2), cy = ah * (0.5 + (r() - 0.5) * 0.2);
@@ -81,7 +81,7 @@ CI.run(async () => {
     transform: `rotate(${Math.round(r() * 30 - 15)} ${cx - m * 0.25} ${cy + m * 0.23})` }));
   svg.append(s('circle', { cx: cx - m * 0.28, cy: cy - m * 0.3, r: m * 0.035, fill: fg }));
   art.append(svg);
-  if (d.number) {                       // 그라데이션 원 안에 맞춘다
+  if (d.number) {                       // fit inside the gradient circle
     const R = m * 0.2, n = h('div', { class: 'num fit', text: d.number });
     Object.assign(n.style, { left: (cx + m * 0.12 - R * 0.86) + 'px', top: (cy - m * 0.1 - R * 0.6) + 'px', width: R * 1.72 + 'px', height: R * 1.2 + 'px' });
     art.append(n);

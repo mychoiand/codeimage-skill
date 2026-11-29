@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""무료 AI 이미지 ②: AI Horde(자원봉사 GPU 네트워크, aihorde.net). 계정·결제 없이 익명 키로 부른다.
+"""Free AI pictures (2): AI Horde (volunteer GPU network, aihorde.net). Called anonymously, no account or payment.
 
-- 한도 대신 대기열: 익명 요청은 순서가 뒤라 한 장에 몇 분~20분 이상 걸린다(2026-11-29 실측: 대기 1,044건·작업자 21명일 때
-  약 20분 기다린 뒤 안전 필터 오탐으로 빈 그림). 장수 제한은 없지만 불안정 → 자동 대체에 넣지 않고 직접 고를 때만 쓴다.
-- 모델은 커뮤니티가 올린 SDXL·SD1.5·FLUX schnell 계열. 최신 2026 모델(Krea-2·FLUX.2)보다는 한 단계 아래.
-  → 무료 확대(RealESRGAN ×2)를 붙여 해상도를 올리고, 글자는 그림에 넣지 말고 코드(템플릿)로 얹는다.
-- 프롬프트는 공개 자원봉사 작업자에게 전달된다. 개인 정보·비공개 자료를 넣지 않는다. 성인 그림은 거른다(censor_nsfw).
+- A queue instead of a quota: anonymous requests are served last, minutes to 20+ minutes per image (measured
+  2026-11-29: 1,044 queued, 21 workers → ~20 min wait, then a blank image from a filter false positive). Unlimited but
+  unreliable → not an automatic fallback; only when chosen explicitly.
+- Community SDXL · SD1.5 · FLUX schnell models, a step below 2026 models (Krea-2 · FLUX.2)
+  → free RealESRGAN ×2 upscale is added; never put text in the picture, set it with code templates.
+- Prompts go to public volunteer workers. No personal or private material. Adult content is filtered (censor_nsfw).
 
-모델(--model) 별칭
-  photo    Juggernaut XL — 사진 느낌(사람·사물·실내)
-  illust   AlbedoBase XL (SDXL) — 일러스트·디자인·배경
-  real     ICBINP - I Can't Believe It's Not Photography — 사실적 사진(SD1.5, 빠름)
-  flux     Flux.1-Schnell fp8 (Compact) — 지시를 잘 따르지만 대기열이 길다
-  그 밖의 이름은 그대로 모델 이름으로 쓴다(목록: horde_image.py --models)
+Model aliases (--model)
+  photo    Juggernaut XL — photographic (people, objects, interiors)
+  illust   AlbedoBase XL (SDXL) — illustration, design, backgrounds
+  real     ICBINP - I Can't Believe It's Not Photography — realistic photo (SD1.5, fast)
+  flux     Flux.1-Schnell fp8 (Compact) — follows instructions, long queue
+  Any other name is used as a model name as is (list: horde_image.py --models)
 """
 import json
 import sys
@@ -35,7 +36,7 @@ def _call(path, body=None, timeout=60):
 
 
 def _dims(w, h, model):
-    """모델이 잘 그리는 크기(약 1메가픽셀, 64의 배수)로 맞춘다. 결과는 나중에 요청 크기로 자른다."""
+    """Fit to the size the model draws well (~1 MP, multiples of 64); cropped to the requested size later."""
     target = 1024 * 1024 if (model in SDXL or "Flux" in model) else 768 * 768
     k = (target / (w * h)) ** 0.5
     return max(512, int(w * k) // 64 * 64), max(512, int(h * k) // 64 * 64)
@@ -62,7 +63,7 @@ def generate(prompt, out, width=1920, height=1080, model="illust", seed=None, ne
         j = _call("/generate/async", {"prompt": full, "params": params, "models": [name], "nsfw": False, "censor_nsfw": True,
                                        "r2": True, "shared": False, "trusted_workers": False})
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"AI Horde 거절 HTTP {e.code}: {e.read()[:300].decode('utf-8', 'ignore')}")
+        raise RuntimeError(f"AI Horde rejected HTTP {e.code}: {e.read()[:300].decode('utf-8', 'ignore')}")
     rid = j["id"]
     last = None
     while time.time() - t0 < timeout:
@@ -70,8 +71,8 @@ def generate(prompt, out, width=1920, height=1080, model="illust", seed=None, ne
         if c.get("done"):
             break
         if c.get("faulted") or not c.get("is_possible", True):
-            raise RuntimeError("AI Horde: 이 설정을 처리할 작업자가 없다(다른 model 로)")
-        msg = f"대기 {c.get('queue_position', '?')}번째 · 예상 {c.get('wait_time', '?')}초"
+            raise RuntimeError("AI Horde: no worker can handle this request (try another model)")
+        msg = f"queue position {c.get('queue_position', '?')} · ~{c.get('wait_time', '?')} s"
         if log and msg != last and int(time.time() - t0) % 30 < 6:
             log(f"    … {name}: {msg}")
             last = msg
@@ -81,13 +82,13 @@ def generate(prompt, out, width=1920, height=1080, model="illust", seed=None, ne
             urllib.request.urlopen(urllib.request.Request(f"{API}/generate/status/{rid}", headers=H, method="DELETE"), timeout=30)
         except Exception:
             pass
-        raise RuntimeError(f"AI Horde: {timeout}초 안에 끝나지 않아 취소했다")
+        raise RuntimeError(f"AI Horde: not done within {timeout} s — cancelled")
     s = _call(f"/generate/status/{rid}")
     if not s.get("generations"):
-        raise RuntimeError("AI Horde: 결과가 비었다(검열·작업자 오류)")
+        raise RuntimeError("AI Horde: empty result (censorship or worker error)")
     g = s["generations"][0]
     if g.get("censored"):
-        raise RuntimeError("AI Horde: 안전 필터에 걸려 빈 그림이 왔다 — 프롬프트를 바꿀 것")
+        raise RuntimeError("AI Horde: blank image from the safety filter — change the prompt")
     raw = urllib.request.urlopen(urllib.request.Request(g["img"], headers={"User-Agent": H["User-Agent"]}), timeout=120).read()
     from io import BytesIO
     from PIL import Image
@@ -110,7 +111,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.models:
         for n, c, e in models()[:40]:
-            print(f"{n:50} 작업자 {c:3} · 예상 {e}초")
+            print(f"{n:50} workers {c:3} · ~{e} s")
         sys.exit()
     w, h = map(int, a.size.split("x"))
     print(generate(a.prompt, a.out, w, h, a.model, a.seed, upscale=not a.no_upscale))

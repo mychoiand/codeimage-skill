@@ -38,7 +38,7 @@ python3 $K/codeimg.py sheet out --out out/_sheet.png   # one contact sheet for r
 - Templates: `thumbnail` `plate` (text-free background) `flow` `bars` `compare` `stat` `quote` `list` — fields: `codeimg.py templates` or `references/templates.md`.
 - Sizes: `16:9` `9:16` `1:1` `4:5` `4:3` `og` `yt` `a4` or `1600x900`. `scale` 2 (default) = retina sharpness.
 - theme: `mode` (light·dark) `accent` `accent2` `accent3` `bg` `fg` `font` (sans·serif·impact·num). Image refs: `"@shotId"` or a path relative to the spec.
-- Text shrinks to fit its box. If it still overflows the report shows `△ 글자가 상자에 안 들어감` — shorten the text.
+- Text shrinks to fit its box. If it still overflows the report shows `△ text does not fit its box` — shorten the text.
 
 ## 2. Free AI pictures — no account, no payment
 
@@ -64,7 +64,7 @@ Inside `CI.run(() => …)` use `CI.h` (elements) · `CI.s` (SVG) · `CI.fit` (fi
 
 1. Build a contact sheet with `codeimg.py sheet` and **open it with Read** (opening images one by one costs image tokens per image).
 2. Check clipped or overlapping text, AI artefacts (fingers, odd objects, text-like smudges), and colour fit with the theme.
-3. Bring the report's `△` (text overflow, missing image) and `✗` (failure) to zero.
+3. Bring the report's `△` (text does not fit, image failed to load) and `✗` (failure) to zero.
 4. Bar chart values come only from real data (no decorative numbers).
 
 ## Delivery report

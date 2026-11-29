@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""AI 그림 품질 보조(무료·내 컴퓨터): 프롬프트 프리셋 + 색 맞춤 후처리.
+"""AI picture quality helpers (free, local): prompt presets + colour grading.
 
-프롬프트 프리셋(style) — 무료 모델이 잘 따르는 검증된 화풍 문구를 붙인다
-  editorial    종이 공예 느낌의 차분한 설명용 일러스트(기본)
-  isometric    등각 3D 일러스트, 부드러운 그라데이션
-  flat         평면 벡터 일러스트, 단순한 도형
-  photo        영화 같은 사진, 얕은 심도
-  watercolor   수채화
-  tech         어두운 남색 바탕의 빛나는 선·입자(기술 배경)
-  none         붙이지 않음
-space(left | right | top | bottom | center) — 글자를 올릴 빈자리를 그 쪽에 비워 두라고 지시한다
-글자: 무료 모델은 한글을 못 쓰고 영문도 틀리기 쉬우므로 기본으로 "글자 없음"을 붙인다. 글자는 템플릿(코드)으로 얹는다.
+Prompt presets (style) — tested style phrases that free models follow well
+  editorial    calm explanatory illustration with a paper-craft feel (default)
+  isometric    isometric 3D illustration, soft gradients
+  flat         flat vector illustration, simple shapes
+  photo        cinematic photograph, shallow depth of field
+  watercolor   watercolour
+  tech         glowing lines and particles on deep navy (tech background)
+  none         add nothing
+space (left | right | top | bottom | center) — asks to leave empty space on that side for text
+Text: free models cannot write Korean and misspell English, so "no text" is added by default. Set text with templates (code).
 
-색 맞춤(grade) — {"tint": "#2563eb", "amount": 0.12, "vignette": 0.25, "grain": 0.02, "contrast": 1.05, "saturation": 1.0}
+Colour grade (grade) — {"tint": "#2563eb", "amount": 0.12, "vignette": 0.25, "grain": 0.02, "contrast": 1.05, "saturation": 1.0}
 """
 from pathlib import Path
 
@@ -51,7 +51,7 @@ def build_prompt(prompt, style="editorial", space=None, text=False):
 
 
 def grade(path, opt):
-    """색 맞춤: 테마 색으로 살짝 물들이기·대비·채도·가장자리 어둡게·필름 입자. 같은 입력이면 같은 결과."""
+    """Colour match: light tint toward the theme colour · contrast · saturation · vignette · film grain. Deterministic."""
     if not opt:
         return
     from PIL import Image, ImageEnhance, ImageChops, ImageDraw, ImageFilter
@@ -81,7 +81,7 @@ def grade(path, opt):
         small = Image.new("L", (w // 2, h // 2))
         small.putdata([128 + int(rnd.gauss(0, 255 * float(opt["grain"]))) for _ in range((w // 2) * (h // 2))])
         noise = small.resize((w, h)).convert("RGB")
-        im = Image.blend(im, ImageChops.overlay(im, noise), 0.5)      # 회색(128) 중심 잡음을 겹쳐 입자만 남긴다
+        im = Image.blend(im, ImageChops.overlay(im, noise), 0.5)      # overlay mid-grey (128) noise so only grain remains
     im.save(path)
 
 

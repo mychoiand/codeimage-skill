@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""무료 AI 이미지: Hugging Face 공개 Space(Gradio API)로 그림을 만든다. 결제 없음.
+"""Free AI pictures: public Hugging Face Spaces (Gradio API). No payment.
 
-- 로그인 없이(익명) 부를 수 있다. 무료 GPU(ZeroGPU) 사용 한도가 있어 많이 쓰면 잠시 막힌다
-  → 환경 변수 HF_TOKEN(무료 계정의 read 토큰)을 넣으면 한도가 늘어난다. 유료 플랜·유료 API 는 쓰지 않는다.
-- 프롬프트는 Hugging Face 의 공개 Space 로 전송된다. 개인 정보·비공개 자료를 프롬프트에 넣지 않는다.
-- Space 는 공개 데모라 바뀌거나 내려갈 수 있다. 실패하면 다른 model 로 바꾸거나 코드 그리기(템플릿)를 쓴다.
+- Callable without login (anonymous). The free GPU (ZeroGPU) has a quota and blocks after a few runs
+  → a free account read token in HF_TOKEN raises it. No paid plans or paid APIs are used.
+- Prompts are sent to public Hugging Face Spaces. Never include personal or private material.
+- Spaces are public demos and may change or go down. On failure switch model or use a code template.
 
-모델(--model) — 모두 Hugging Face 무료 GPU(ZeroGPU)에서 도는 공개 데모. 위쪽이 2026년 최신·고품질
-  krea2       Krea-2 Turbo(8단계) — 사진·일러스트 질감이 좋고 빠름(기본)        krea/Krea-2
-  flux2-klein FLUX.2 klein 9B(4단계) — 빠르고 지시를 잘 따름                   black-forest-labs/FLUX.2-klein-9B
-  flux2       FLUX.2 dev(28단계) — 가장 정교한 FLUX, 느리고 한도를 많이 씀       black-forest-labs/FLUX.2-dev
-  minimax     MiniMax-H3-Image(4MP) — 최고 해상도·품질, 한 장에 한도를 많이 씀   MiniMaxAI/minimax-h3-image
-  qwen        Qwen-Image — 구도·여백 지시를 잘 따르고 영문 글자에 강함           mcp-tools/Qwen-Image
-  qwen-fast   Qwen-Image 빠른 판                                               mcp-tools/Qwen-Image-Fast
-  krea        FLUX.1 Krea dev(2025)                                            mcp-tools/FLUX.1-Krea-dev
-  flux        FLUX.1 schnell(2024) — 가장 빠름, 품질은 낮은 편                  evalstate/flux1_schnell
+Models (--model) — all public demos on the Hugging Face free GPU (ZeroGPU); newest/best first
+  krea2       Krea-2 Turbo (8 steps) — good photo/illustration texture, fast (default)   krea/Krea-2
+  flux2-klein FLUX.2 klein 9B (4 steps) — fast, follows instructions                    black-forest-labs/FLUX.2-klein-9B
+  flux2       FLUX.2 dev (28 steps) — most detailed FLUX, slow, uses more quota          black-forest-labs/FLUX.2-dev
+  minimax     MiniMax-H3-Image (4 MP) — highest resolution, uses the most quota          MiniMaxAI/minimax-h3-image
+  qwen        Qwen-Image — follows composition/empty-space instructions, good English text  mcp-tools/Qwen-Image
+  qwen-fast   Qwen-Image fast                                                            mcp-tools/Qwen-Image-Fast
+  krea        FLUX.1 Krea dev (2025)                                                     mcp-tools/FLUX.1-Krea-dev
+  flux        FLUX.1 schnell (2024) — fastest, lower quality                             evalstate/flux1_schnell
 
-무료 GPU 한도: 로그인 없이(익명)는 하루 몇 장이면 막힌다. Hugging Face 무료 계정의 read 토큰을 주면
-하루 GPU 몇 분(공식 문서 기준 무료 5분)으로 늘어난다 — 토큰은 HF_TOKEN 환경 변수 또는
-설정 파일(CODEIMG_API_CONFIG, 기본 ~/.config/codeimage/api.config)의 "Huggingface token:" 줄에서 읽는다(값은 출력하지 않는다).
-유료 플랜·유료 크레딧은 쓰지 않는다.
+Free GPU quota: anonymous use blocks after a few pictures a day. A free account read token raises it to a few
+GPU minutes a day (5 min per the official docs) — read from HF_TOKEN or the "Huggingface token:" line of the config
+file (CODEIMG_API_CONFIG, default ~/.config/codeimage/api.config). The value is never printed.
+No paid plans or paid credits are used.
 """
 import json
 import os
@@ -47,7 +47,7 @@ UA = "codeimage-skill/1.0"
 
 
 def hf_token():
-    """HF_TOKEN 환경 변수 → 설정 파일의 Huggingface token 줄. 없으면 None(익명). 값은 어디에도 출력하지 않는다."""
+    """HF_TOKEN env var → "Huggingface token:" line in the config file. None = anonymous. The value is never printed."""
     t = os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_TOKEN")
     if t:
         return t.strip()
@@ -75,7 +75,7 @@ def _req(url, data=None, timeout=60):
 
 
 def _dims(w, h, mx):
-    """요청 크기를 Space 한도 안으로 줄이고 16의 배수로."""
+    """Scale the requested size into the Space limit, multiples of 16."""
     k = min(1.0, mx / max(w, h))
     return max(256, int(w * k) // 16 * 16), max(256, int(h * k) // 16 * 16)
 
@@ -87,10 +87,10 @@ def _ar(w, h, table=None):
 
 
 def generate(prompt, out, width=1920, height=1080, model=DEFAULT_MODEL, seed=None, negative=None, timeout=420):
-    """그림 한 장을 만들어 out(PNG)으로 저장하고, 결과 정보를 돌려준다. 실패하면 RuntimeError."""
+    """Make one picture, save it to out (PNG) and return info. Raises RuntimeError on failure."""
     sp = SPACES.get(model)
     if not sp:
-        raise RuntimeError(f"모르는 model '{model}' — {', '.join(SPACES)}")
+        raise RuntimeError(f"unknown model '{model}' — {', '.join(SPACES)}")
     rnd = seed is None
     sd = 0 if seed is None else int(seed)
     if sp["kind"] == "krea2":
@@ -119,9 +119,9 @@ def generate(prompt, out, width=1920, height=1080, model=DEFAULT_MODEL, seed=Non
     try:
         ev = json.load(urllib.request.urlopen(_req(f"{base}/call/{sp['fn']}", {"data": data}), timeout=60))["event_id"]
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{model}: 요청 거절 HTTP {e.code} — Space 가 잠들었거나 바뀌었을 수 있다")
+        raise RuntimeError(f"{model}: request rejected HTTP {e.code} — the Space may be asleep or changed")
     except Exception as e:
-        raise RuntimeError(f"{model}: 접속 실패 — {e}")
+        raise RuntimeError(f"{model}: connection failed — {e}")
     kind, payload = None, None
     with urllib.request.urlopen(_req(f"{base}/call/{sp['fn']}/{ev}"), timeout=timeout) as r:
         for raw in r:
@@ -132,14 +132,14 @@ def generate(prompt, out, width=1920, height=1080, model=DEFAULT_MODEL, seed=Non
                 payload = line[5:].strip()
                 break
     if kind != "complete":
-        msg = payload if payload and payload != "null" else "Space 가 오류만 돌려줬다(대개 무료 GPU 한도 초과 또는 Space 재시작 중)"
+        msg = payload if payload and payload != "null" else "the Space returned an error only (usually the free GPU quota, or the Space is restarting)"
         if re.search(r"quota|GPU|exceeded", msg, re.I):
-            msg += (" — 무료 GPU 한도. 잠시 뒤 다시" + ("" if hf_token() else ", 또는 Hugging Face 무료 계정 토큰 지정(HF_TOKEN)"))
-        raise RuntimeError(f"{model}: 생성 실패 — {msg[:300]}")
+            msg += (" — free GPU quota. Retry later" + ("" if hf_token() else ", or set a free Hugging Face account token (HF_TOKEN)"))
+        raise RuntimeError(f"{model}: generation failed — {msg[:300]}")
     res = json.loads(payload)
     url = res[0]["url"] if isinstance(res[0], dict) else None
     if not url:
-        raise RuntimeError(f"{model}: 결과에 그림 주소가 없다")
+        raise RuntimeError(f"{model}: no image URL in the result")
     raw = urllib.request.urlopen(_req(url), timeout=120).read()
     from io import BytesIO
     from PIL import Image
@@ -151,7 +151,7 @@ def generate(prompt, out, width=1920, height=1080, model=DEFAULT_MODEL, seed=Non
 
 
 def fit_cover(path, width, height):
-    """결과를 요청한 크기로 가운데 맞춰 자른다(비율이 다르면 넘치는 쪽을 잘라냄)."""
+    """Centre-crop the result to the requested size (crops the overflowing side if the ratio differs)."""
     from PIL import Image
     im = Image.open(path).convert("RGB")
     k = max(width / im.width, height / im.height)

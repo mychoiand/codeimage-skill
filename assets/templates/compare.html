@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-비교 카드 2~3열(세로 화면은 위아래로 쌓음).
-data: title · kicker · columns(필수, [{title, items: [글…], tag(머리 위 작은 꼬리표)}]) · pick(강조할 열 번호, 1부터) · caption
+Comparison cards, 2–3 columns (stacked on tall screens).
+data: title · kicker · columns (required, [{title, items: [text…], tag (small label above)}]) · pick (column number to emphasise, 1-based) · caption
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -34,7 +34,7 @@ data: title · kicker · columns(필수, [{title, items: [글…], tag(머리 �
 CI.run(() => {
   const { data: d, h, u } = CI;
   const cols = (d.columns || []).slice(0, 3);
-  if (cols.length < 2) CI.warn('columns 는 2~3개');
+  if (cols.length < 2) CI.warn('columns: use 2–3');
   const box = h('div', { class: 'cols' });
   cols.forEach((c, i) => box.append(h('div', { class: 'col card' + (d.pick === i + 1 ? ' pick' : '') },
     h('div', { class: 'head' }, c.tag && h('div', { class: 'tag', text: c.tag }), h('div', { class: 'ct', text: c.title || '' })),

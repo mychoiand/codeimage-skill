@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <!-- codeimage-template
-가로 막대 그래프(값 비교). 막대 길이는 실제 값 비율 — 값을 지어내지 말 것.
-data: title · kicker · bars(필수, [{label, value(숫자), display(보여 줄 글, 생략하면 value), note}]) · unit(값 뒤 단위)
-      caption(출처·조건) · highlight(강조할 막대 번호, 1부터. 생략하면 가장 큰 값) · max(눈금 최댓값, 생략하면 가장 큰 값)
+Horizontal bar chart (value comparison). Bar length is the real value ratio — never invent values.
+data: title · kicker · bars (required, [{label, value (number), display (text to show, default value), note}]) · unit (suffix)
+      caption (source · conditions) · highlight (bar number to emphasise, 1-based; default the largest) · max (scale maximum, default the largest value)
 -->
 <link rel="stylesheet" href="{{FONTS_CSS}}">
 <link rel="stylesheet" href="{{ASSETS}}/base.css">
@@ -31,8 +31,8 @@ data: title · kicker · bars(필수, [{label, value(숫자), display(보여 줄
 CI.run(() => {
   const { data: d, h, u } = CI;
   const bars = d.bars || [];
-  if (!bars.length) CI.warn('bars 가 비었다');
-  if (bars.some((b) => typeof b.value !== 'number' || b.value < 0)) CI.warn('value 는 0 이상의 숫자여야 한다');
+  if (!bars.length) CI.warn('bars is empty');
+  if (bars.some((b) => typeof b.value !== 'number' || b.value < 0)) CI.warn('value must be a number ≥ 0');
   const max = d.max || Math.max(...bars.map((b) => b.value || 0), 1e-9);
   const hiIdx = d.highlight ? d.highlight - 1 : bars.reduce((m, b, i, a) => (b.value > a[m].value ? i : m), 0);
   const rows = h('div', { class: 'rows' });

@@ -33,7 +33,7 @@ python3 $K/codeimg.py sheet out --out out/_sheet.png   # 모아 보기 한 장�
 - 템플릿: `thumbnail` `plate`(글자 없는 배경) `flow` `bars` `compare` `stat` `quote` `list` — 항목은 `codeimg.py templates` 또는 `references/templates.ko.md`.
 - 크기: `16:9` `9:16` `1:1` `4:5` `4:3` `og` `yt` `a4` 또는 `1600x900`. `scale` 2(기본) = 레티나 선명도.
 - theme: `mode`(light·dark) `accent` `accent2` `accent3` `bg` `fg` `font`(sans·serif·impact·num). 그림 참조: `"@샷id"` 또는 spec 기준 경로.
-- 글자는 상자에 맞춰 자동으로 줄어든다. 못 맞추면 렌더 보고에 `△ 글자가 상자에 안 들어감` — 글을 줄인다.
+- 글자는 상자에 맞춰 자동으로 줄어든다. 못 맞추면 렌더 보고에 `△ text does not fit its box` — 글을 줄인다.
 
 ## 2. 무료 AI 그림 — 계정·결제 없음
 
@@ -59,7 +59,7 @@ python3 $K/codeimg.py render scenes/s01.html --size 16:9 --out out/s01.png
 
 1. `codeimg.py sheet` 로 모아 보기를 만들어 **Read 로 연다**(낱장을 하나씩 열면 이미지 토큰이 장수만큼 든다).
 2. 글자 잘림·겹침, AI 그림의 손가락·이상한 물체·글자처럼 보이는 얼룩, 테마 색 어울림을 본다.
-3. 렌더 보고의 `△`(글자 넘침·그림 못 부름)·`✗`(실패)를 0으로.
+3. 렌더 보고의 `△`(text does not fit · image failed to load)·`✗`(실패)를 0으로.
 4. 막대 그래프 값은 실제 자료에서만 쓴다(장식용 숫자 금지).
 
 ## 납품 보고
