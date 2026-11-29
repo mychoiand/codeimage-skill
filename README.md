@@ -59,4 +59,4 @@ scripts/selftest.sh --ai     # + AI Horde 한 장(수 분)
 
 ## 라이선스·주의
 
-코드는 개인 사용 목적. 무료 AI 그림의 사용 조건은 각 모델 라이선스(FLUX.2 dev·Krea-2 등 비상업 조건이 있는 것 포함)를 따른다 — 상업적으로 쓰려면 모델 라이선스를 먼저 확인한다. 프롬프트는 공개 서비스로 전송되므로 개인 정보를 넣지 않는다.
+코드는 [MIT 라이선스](LICENSE). 글꼴(Pretendard·Noto Serif KR·Black Han Sans·Anton·JetBrains Mono)은 저장소에 들어 있지 않고 설치 때 내려받으며 각각 SIL OFL 을 따른다. 무료 AI 그림의 사용 조건은 각 모델 라이선스(FLUX.2 dev·Krea-2 등 비상업 조건이 있는 것 포함)를 따른다 — 상업적으로 쓰려면 모델 라이선스를 먼저 확인한다. 프롬프트는 공개 서비스로 전송되므로 개인 정보를 넣지 않는다.

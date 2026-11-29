@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-11-29 — MIT 라이선스
+- `LICENSE`(MIT) 추가, README 라이선스 절 정리(글꼴 SIL OFL·AI 모델 라이선스 구분).
+
 ## 2026-11-29 — 설치 스크립트
 - `install.sh`: 내려받기(또는 갱신) → `~/.claude/skills/codeimage`·`~/.codex/skills/codeimage-skill` 연결 → `codeimg.py setup`·`preflight`.
 
