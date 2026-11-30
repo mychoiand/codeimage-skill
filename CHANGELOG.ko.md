@@ -2,6 +2,9 @@
 
 [English](CHANGELOG.md) · **한국어**
 
+## 2026-12-01 — 점검
+- 문서 경로를 도구와 무관한 `~/codeimage-skill/scripts` 로 통일(README·개념 문서). `gl-core.js` 를 SKILL.md·구조 표에 studio 연동과 함께 적고, AI 보조 스크립트 설명을 '선택 사항 AI' 로.
+
 ## 2026-11-30 — 움직이는 미리보기
 - README: 셰이더 6종과 영상 속 3D 장면의 움직이는 WebP, 41초 데모 MP4(`docs/samples/`). studio 스킬의 GL 레이어로 렌더했다.
 

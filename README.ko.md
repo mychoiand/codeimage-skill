@@ -52,8 +52,8 @@ irm https://raw.githubusercontent.com/mychoiand/codeimage-skill/main/install.ps1
 git clone https://github.com/mychoiand/codeimage-skill ~/codeimage-skill
 ln -s ~/codeimage-skill ~/.claude/skills/codeimage
 ln -s ~/codeimage-skill ~/.codex/skills/codeimage-skill        # Codex 도 쓸 때
-python3 ~/.claude/skills/codeimage/scripts/codeimg.py setup      # playwright-core·three.js 설치 + 글꼴
-python3 ~/.claude/skills/codeimage/scripts/codeimg.py preflight
+python3 ~/codeimage-skill/scripts/codeimg.py setup      # playwright-core·three.js 설치 + 글꼴
+python3 ~/codeimage-skill/scripts/codeimg.py preflight
 ```
 
 필요한 것: macOS·Linux·Windows · Python 3.9+ · Pillow · Node 18+ · Google Chrome(WebGL 켜짐, 기본값). 글꼴(Pretendard·Noto Serif KR·Black Han Sans·Anton·JetBrains Mono, 모두 SIL OFL)은 studio 스킬과 같은 캐시(`~/.cache/studio/fonts`)를 쓰고, 없으면 내려받는다.
@@ -61,7 +61,7 @@ python3 ~/.claude/skills/codeimage/scripts/codeimg.py preflight
 ## 빠른 예
 
 ```bash
-K=~/.claude/skills/codeimage/scripts
+K=~/codeimage-skill/scripts
 python3 $K/codeimg.py render --template thumbnail --data '{"title": "토큰은 글자가 아니다", "highlight": "글자", "background": "aurora"}' --theme '{"mode": "dark"}' --out thumb.png
 python3 $K/codeimg.py render --template plate --data '{"style": "silk", "texture": "paper"}' --out bg.png
 python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 16:9 --out scene3d.png

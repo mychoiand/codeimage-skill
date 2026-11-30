@@ -2,6 +2,9 @@
 
 **English** · [한국어](CHANGELOG.ko.md)
 
+## 2026-12-01 — review pass
+- Docs use the tool-neutral path `~/codeimage-skill/scripts` everywhere (README, concepts); `gl-core.js` is in SKILL.md and the architecture tables with its studio link; optional-AI wording in the AI helpers.
+
 ## 2026-11-30 — animated previews
 - README: animated WebP of the six shaders and of a 3D scene in video, plus a 41-second demo MP4 (`docs/samples/`), rendered with the studio skill's GL layer.
 

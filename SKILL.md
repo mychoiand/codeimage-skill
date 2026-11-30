@@ -61,6 +61,8 @@ python3 $K/codeimg.py sheet out --out out/_sheet.png   # one contact sheet for r
 | `CI.bokeh` `CI.stars` `CI.rays` `CI.spot` `CI.canvas2d` | Canvas 2D light effects | |
 | Kit (base.js) | `CI.grain` `CI.chip` `CI.sticker` `CI.bubble` `CI.arrowSvg` `CI.subject` `CI.iso(svg)` parts | flat isometric drawings in SVG |
 
+The shaders and the 3D kit live in `assets/gl-core.js`, shared with the studio skill's video engine (`GL.background` plays the same shaders moving, `GL.three` the same 3D kit); a seed gives the same picture in an image and in a video. Change them only together with the studio self-test.
+
 Examples: `examples/three_scene.html` (3D + shader + label), `examples/fx_scene.html` (mockups + sketch + texture + bokeh), `examples/iso_scene.html` (SVG isometric kit). Tips: `references/freehand.md`.
 
 ## 3. Freehand scenes

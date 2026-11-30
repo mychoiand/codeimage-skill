@@ -29,7 +29,7 @@ codeimage 는 **코드로 이미지를 그린다**. Claude 가 장면을 코드�
 
 처음 한 번
 ```bash
-K=~/.claude/skills/codeimage/scripts
+K=~/codeimage-skill/scripts
 python3 $K/codeimg.py setup        # playwright-core·three.js 설치 + 글꼴
 python3 $K/codeimg.py preflight    # Node · Chrome · three.js · 글꼴 · 실제 렌더 · WebGL 점검
 ```
@@ -101,6 +101,7 @@ codeimg.py (내 컴퓨터)
 | `scripts/codeimg.py` | 진입점. spec 해석, AI 샷 먼저 → 템플릿 샷, "@id" 해석, 결과 보고 |
 | `scripts/render.mjs` | 작업 목록(JSON)을 받아 Chrome 한 번 띄워 여러 장 촬영. `CI.done` 신호를 기다린 뒤 찍고 경고·오류·넘침을 한 줄 JSON 으로 돌려줌 |
 | `assets/base.js` | `CI.run`(글꼴 선로드 후 실행) · `CI.fit`(글자 상자 맞춤, 이분 탐색) · `CI.rand`(seed 난수) · `CI.h`/`CI.s`(요소 만들기) · 색 섞기 · 부품. fx.js 와 로컬 three.js 용 import map 을 불러온다 |
+| `assets/gl-core.js` | GPU 공용 코어(`window.CIGL`): 시간(`u_time`)을 받는 셰이더 프리셋, three.js 도구 — 여기 `fx.js` 와 studio 스킬의 영상 엔진(`GL.background`·`GL.three`)이 같이 쓴다 |
 | `assets/fx.js` | `CI.shader`(WebGL2) · `CI.three`(three.js 3D) · `CI.texture`(SVG 필터) · `CI.bokeh`/`stars`/`rays`(Canvas) · `CI.mockup`(CSS 3D) · `CI.sketch` |
 | `assets/base.css` | 색·글꼴 변수, `--u`(짧은 변의 1%) 단위, 카드·강조 스타일 |
 | `assets/templates/*.html` | 8개 템플릿. 머리 주석이 data 항목 설명(= `codeimg.py templates`) |
@@ -118,4 +119,4 @@ codeimg.py (내 컴퓨터)
 - 익명 Hugging Face 는 하루 약 3회 실행이 한계다. 무료 계정 토큰(결제 정보 없음)을 만들면 하루 GPU 약 5분으로 늘어난다 — 원하면 `HF_TOKEN` 환경 변수나 `~/.config/codeimage/api.config` 의 `Huggingface token:` 줄로 준다.
 - AI Horde 는 장수 제한이 없지만 익명이라 매우 느리고(실측 약 20분) 안전 필터 오탐이 있으며 품질은 SDXL 급이다 — 직접 고를 때만 쓴다.
 - Cloudflare Workers AI 는 무료 계정(카드 없음)으로 매일 FLUX.1 schnell 수백 장을 준다 — 계정을 만들면 공급자로 붙일 수 있다.
-- 무료 AI 모델 중 일부(FLUX.2 dev·Krea-2 등)는 비상업 라이선스다. 상업적으로 쓸 그림은 모델 라이선스를 먼저 확인한다.
+- 선택 사항 AI 모델 중 일부(FLUX.2 dev·Krea-2 등)는 비상업 라이선스다. 상업적으로 쓸 그림은 모델 라이선스를 먼저 확인한다.

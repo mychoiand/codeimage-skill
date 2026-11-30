@@ -56,6 +56,8 @@ python3 $K/codeimg.py sheet out --out out/_sheet.png   # 검수용 모아 보기
 | `CI.bokeh` `CI.stars` `CI.rays` `CI.spot` `CI.canvas2d` | Canvas 2D 빛 효과 | |
 | 부품(base.js) | `CI.grain` `CI.chip` `CI.sticker` `CI.bubble` `CI.arrowSvg` `CI.subject` `CI.iso(svg)` 부품 | SVG 평면 등각 그림 |
 
+셰이더와 3D 도구는 `assets/gl-core.js` 에 있고 studio 스킬의 영상 엔진과 같이 쓴다(`GL.background` 는 같은 셰이더를 움직이게, `GL.three` 는 같은 3D 도구). 같은 seed 면 이미지와 영상이 같은 그림이다. 고칠 때는 studio 셀프 테스트도 같이 돌린다.
+
 예시: `examples/three_scene.html`(3D + 셰이더 + 라벨), `examples/fx_scene.html`(목업 + 손그림 + 질감 + 보케), `examples/iso_scene.html`(SVG 등각 부품). 요령: `references/freehand.ko.md`.
 
 ## 3. 직접 그리기

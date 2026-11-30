@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free AI pictures: public Hugging Face Spaces (Gradio API). No payment.
+"""Optional AI pictures (only when the user asks): public Hugging Face Spaces (Gradio API). No payment.
 
 - Callable without login (anonymous). The free GPU (ZeroGPU) has a quota and blocks after a few runs
   → a free account read token in HF_TOKEN raises it. No paid plans or paid APIs are used.

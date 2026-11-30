@@ -61,7 +61,7 @@ Requirements: macOS, Linux or Windows · Python 3.9+ · Pillow · Node 18+ · Go
 ## Quick examples
 
 ```bash
-K=~/.claude/skills/codeimage/scripts
+K=~/codeimage-skill/scripts
 python3 $K/codeimg.py render --template thumbnail --data '{"title": "Tokens are not characters", "highlight": "characters", "background": "aurora"}' --theme '{"mode": "dark"}' --out thumb.png
 python3 $K/codeimg.py render --template plate --data '{"style": "silk", "texture": "paper"}' --out bg.png
 python3 $K/codeimg.py render ~/codeimage-skill/examples/three_scene.html --size 16:9 --out scene3d.png

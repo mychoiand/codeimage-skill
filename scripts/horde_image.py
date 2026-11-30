@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Free AI pictures (2): AI Horde (volunteer GPU network, aihorde.net). Called anonymously, no account or payment.
+"""Optional AI pictures (2, only when the user asks): AI Horde (volunteer GPU network, aihorde.net). Called anonymously, no account or payment.
 
 - A queue instead of a quota: anonymous requests are served last, minutes to 20+ minutes per image (measured
   2026-11-29: 1,044 queued, 21 workers → ~20 min wait, then a blank image from a filter false positive). Unlimited but

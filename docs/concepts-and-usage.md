@@ -29,7 +29,7 @@ Principles
 
 First time
 ```bash
-K=~/.claude/skills/codeimage/scripts
+K=~/codeimage-skill/scripts
 python3 $K/codeimg.py setup        # playwright-core + three.js + fonts
 python3 $K/codeimg.py preflight    # Node · Chrome · three.js · fonts · a real render · WebGL
 ```
@@ -95,6 +95,7 @@ codeimg.py (your computer)
 | `scripts/codeimg.py` | Entry point: parses the spec, AI shots first → template shots, resolves "@id", reports |
 | `scripts/render.mjs` | Takes a job list (JSON), launches Chrome once for many shots, waits for `CI.done`, returns warnings/errors/overflow as one JSON line each |
 | `assets/base.js` | `CI.run` (run after fonts load) · `CI.fit` (binary-search text fitting) · `CI.rand` (seeded random) · `CI.h`/`CI.s` (element builders) · colour mixing · kit parts; loads fx.js and an import map for the local three.js |
+| `assets/gl-core.js` | Shared GPU core (`window.CIGL`): shader presets with time (`u_time`) and the three.js kit — used by `fx.js` here and by the studio skill's video engine (`GL.background`, `GL.three`) |
 | `assets/fx.js` | `CI.shader` (WebGL2) · `CI.three` (three.js 3D) · `CI.texture` (SVG filters) · `CI.bokeh`/`stars`/`rays` (Canvas) · `CI.mockup` (CSS 3D) · `CI.sketch` |
 | `assets/base.css` | Colour and font variables, `--u` unit (1% of the short side), card and accent styles |
 | `assets/templates/*.html` | Eight templates; the header comment documents the data fields (= `codeimg.py templates`) |
