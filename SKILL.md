@@ -1,6 +1,6 @@
 ---
 name: codeimage
-description: Draw images in code. The agent writes the scene in HTML · CSS · SVG plus the browser's own graphics — GPU shaders (WebGL), real 3D (three.js, local), Canvas effects, SVG-filter textures and lighting, CSS-3D device mockups, hand-drawn lines — and the local headless Chrome captures it as PNG. No external service, account or image model; Korean text is exact. Templates: thumbnail, cover, flow diagram, bar chart, comparison, stat card, quote, list, background. Optional, only when the user asks for an AI picture: public Hugging Face Spaces. Use for requests like '이미지 만들어줘', '썸네일', '표지 이미지', '배너', '카드 뉴스', '도식 그림', '흐름도 이미지', '그래프 이미지', '배경 이미지', '3D 그림', '코드로 그림', 'SVG 로 그려줘', "make a thumbnail", "draw a diagram image".
+description: "Draw images in code. The agent writes the scene in HTML · CSS · SVG plus the browser's own graphics — GPU shaders (WebGL), real 3D (three.js, local), Canvas effects, SVG-filter textures and lighting, CSS-3D device mockups, hand-drawn lines — and the local headless Chrome captures it as PNG. No external service, account or image model; Korean text is exact. Templates: thumbnail, cover, flow diagram, bar chart, comparison, stat card, quote, list, background. Optional, only when the user asks for an AI picture: public Hugging Face Spaces. Use for requests like '이미지 만들어줘', '썸네일', '표지 이미지', '배너', '카드 뉴스', '도식 그림', '흐름도 이미지', '그래프 이미지', '배경 이미지', '3D 그림', '코드로 그림', 'SVG 로 그려줘', \"make a thumbnail\", \"draw a diagram image\"."
 ---
 
 # codeimage — images drawn in code
